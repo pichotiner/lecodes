@@ -3,13 +3,26 @@ import { planScreen } from "./src/plan/planScreen"
 import { dimsScreen } from "./src/screens/dims"
 import { homeScreen } from "./src/screens/home"
 import { resultScreen } from "./src/screens/result"
-import { startSession } from "./src/shared/session"
-import type { Product } from "./src/shared/types"
+import { session, startSession } from "./src/shared/session"
+import type { Fitting, Product } from "./src/shared/types"
+import { addScreen } from "./src/screens/add"
+import { historyScreen, savedScreen, storeFitting } from "./src/screens/history"
 
 const HOME_INDEX = 0
-const DIMS_INDEX = 1
+let dimsIndex = 1
 
-const showResult = () => Router.push(resultScreen(() => Router.pop(DIMS_INDEX), () => Router.pop(HOME_INDEX)))
+const home = () => Router.pop(HOME_INDEX)
+const showResult = () => {
+  const entry: Fitting = { id: `fit-${Date.now()}`, createdAt: Date.now(), product: session.product!,
+    opening: session.opening ?? undefined, verdict: session.verdict ?? undefined }
+  const photo = session.photo
+  Router.push(resultScreen(() => Router.pop(dimsIndex), home, () => {
+    try {
+      storeFitting(entry, photo)
+      toast("Примерка сохранена в истории")
+    } catch { toast("Не удалось сохранить примерку на устройстве.") }
+  }))
+}
 
 const showPlan = (product: Product) => {
   startSession(product)
@@ -21,6 +34,18 @@ const showFit = (product: Product) => {
   openFit({ onDone: showResult, onNoAr: () => Router.push(planScreen(showResult)) })
 }
 
-const showDims = (draft: Product | null) => Router.push(dimsScreen(draft, showFit, showPlan))
+const showDims = (draft: Product | null) => {
+  dimsIndex = 1
+  Router.push(dimsScreen(draft, showFit, showPlan))
+}
 
-Router.init(homeScreen(showDims, () => showDims(null)))
+const showAdd = () => Router.push(addScreen(source => {
+  dimsIndex = 2
+  Router.push(dimsScreen(source?.suggested ?? null, showFit, showPlan, source))
+}))
+const historyPage = () => historyScreen(entry => Router.push(savedScreen(entry, () => {
+  dimsIndex = 3
+  Router.push(dimsScreen(entry.product, showFit, showPlan))
+}, () => Router.pop())), home)
+
+Router.init(homeScreen(showDims, () => showDims(null), showAdd, () => Router.push(historyPage())))

@@ -1,7 +1,7 @@
 import { verdict } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
-import { colors, ghostButton, primaryButton, sizeText, verdictColor, verdictTitle } from "../shared/ui"
+import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 import { createPlanCanvas, drawPlan } from "./planCanvas"
 
 const EMPTY_TEXT = "Введите ширину, и я скажу, влезет ли."
@@ -18,8 +18,7 @@ const numberInput = (placeholder: string, name: string, onChange: () => void) =>
     paddingHorizontal: 14,
     fontSize: 17,
     color: colors.ink,
-    flexGrow: 1,
-    flexBasis: 0,
+    minHeight: 46,
   })
     .named(name)
     .onChange(onChange)
@@ -62,9 +61,10 @@ export const planScreen = (onDone: () => void) => {
     const result = verdict(product.size, opening)
     session.opening = opening
     session.verdict = result
-    verdictText.text = verdictTitle(result.fits)
+    const description = describeVerdict(result, opening)
+    verdictText.text = description.title
     verdictText.style({ color: verdictColor(result.fits) })
-    noteText.text = result.note
+    noteText.text = description.note
     drawPlan(canvas, product.size, opening, result)
   }
 
@@ -96,10 +96,12 @@ export const planScreen = (onDone: () => void) => {
         alignItems: "center",
         justifyContent: "space-between",
       }),
-      UIRow(widthInput, depthInput, heightInput).style({ gap: 8 }),
+      UIRow(...[["Ширина", widthInput], ["Глубина", depthInput], ["Высота", heightInput]].map(([label, input]) =>
+        UIColumn(UIText(`${label}, см`).style({ fontSize: 13, color: colors.muted }), input as UIInput)
+          .style({ flexBasis: 0, flexGrow: 1, gap: 4 }))).style({ gap: 8 }),
+      UIImage(canvas).style({ width: "100%", aspectRatio: 320 / 170, objectFit: "contain", borderRadius: 10 }),
       verdictText,
       noteText,
-      UIImage(canvas).style({ width: 320, height: 320, borderRadius: 16, alignSelf: "center" }),
       primaryButton("Готово", "plan-done", done),
     ).style({ flexGrow: 1, padding: 20, gap: 14 }),
   )

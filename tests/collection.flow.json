@@ -1,0 +1,32 @@
+{
+  "name": "collection",
+  "steps": [
+    { "screenshot": "home.png" },
+    { "tap": "home-add", "expect": { "screen": "add" } },
+    { "wait": 500, "screenshot": "add.png" },
+    { "tap": "add-link", "expect": { "text": "Вставьте полную ссылку" } },
+    { "type": "add-url", "text": "https://example.com/komod" },
+    { "tap": "add-link", "expect": { "screen": "dims", "text": "https://example.com/komod" } },
+    { "wait": 500 },
+    { "type": "dims-title", "text": "Ореховый комод" },
+    { "type": "dims-width", "text": "120" },
+    { "type": "dims-depth", "text": "42" },
+    { "type": "dims-height", "text": "78", "screenshot": "dims.png" },
+    { "tap": "Размеры вещи" },
+    { "tap": "dims-plan", "expect": { "screen": "plan" } },
+    { "wait": 500 },
+    { "type": "plan-width", "text": "126" },
+    { "type": "plan-depth", "text": "52" },
+    { "type": "plan-height", "text": "91", "expect": { "text": "Запас 6 см" }, "screenshot": "plan.png" },
+    { "tap": "plan-done", "expect": { "screen": "result" } },
+    { "wait": 500, "screenshot": "result.png" },
+    { "tap": "result-save" },
+    { "tap": "result-home", "expect": { "screen": "home" } },
+    { "wait": 500 },
+    { "tap": "home-history", "expect": { "screen": "history", "text": "Ореховый комод" } },
+    { "wait": 500, "screenshot": "history.png" },
+    { "tap": "history-item-0", "expect": { "screen": "saved", "text": "Запас 6 см" } },
+    { "wait": 500, "screenshot": "saved.png" },
+    { "tap": "saved-again", "expect": { "screen": "dims", "value": { "target": "dims-width", "equals": "120" } } }
+  ]
+}

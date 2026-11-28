@@ -3,11 +3,16 @@
   "steps": [
     { "expect": { "screen": "home", "text": "Влезет?" } },
     { "tap": "preset-fridge", "expect": { "screen": "dims", "value": { "target": "dims-width", "equals": "60" } } },
+    { "wait": 500 },
     { "tap": "dims-plan", "expect": { "screen": "plan" } },
-    { "type": "plan-width", "text": "70", "expect": { "text": "Влезет" } },
+    { "wait": 500 },
+    { "type": "plan-width", "text": "70", "expect": { "text": "По ширине проходит" } },
+    { "expect": { "text": "глубину и высоту ниши" } },
     { "screenshot": "plan-yes.png" },
     { "tap": "plan-switch", "expect": { "text": "дверной проём" } },
-    { "tap": "plan-done", "expect": { "screen": "result", "text": "Влезет" } },
+    { "expect": { "text": "Запас 10 см. Проверьте также высоту проёма." } },
+    { "tap": "plan-done", "expect": { "screen": "result", "text": "По ширине проходит" } },
+    { "wait": 500, "screenshot": "door-result.png" },
     { "tap": "result-home", "expect": { "screen": "home" } }
   ]
 }

@@ -12,7 +12,7 @@ type FitHandlers = {
 
 const hudButton = (text: string, name: string, onClick: () => void) =>
   UIButton(UIText(text).style({ color: "#ffffff", fontSize: 14, fontWeight: 600 }))
-    .style({ backgroundColor: "#1c2230cc", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 })
+    .style({ backgroundColor: "#000000db", borderRadius: 24, minHeight: 48, paddingVertical: 10, paddingHorizontal: 12 })
     .named(name)
     .onClick(onClick)
 
@@ -96,7 +96,7 @@ export const openFit = async (handlers: FitHandlers) => {
     paddingHorizontal: 16,
     paddingBottom: 12,
     gap: 4,
-    backgroundColor: "#1c223099",
+    backgroundColor: "#000000bf",
     pointerEvents: "none",
   })
 
@@ -108,7 +108,7 @@ export const openFit = async (handlers: FitHandlers) => {
     UIRow(
       hudButton("Замер ниши", "fit-measure-niche", () => startMeasure("niche")),
       hudButton("Замер двери", "fit-measure-door", () => startMeasure("door")),
-      hudButton("Готово", "fit-done", finish).style({ backgroundColor: "#2b59d9" }),
+      hudButton("Готово", "fit-done", finish).style({ backgroundColor: "#0966A5" }),
     ).style({ gap: 8, justifyContent: "center" }),
   ).style({ left: 0, right: 0, bottom: 0, paddingBottom: "safe-bottom", paddingHorizontal: 12, paddingTop: 12, gap: 8 })
 
