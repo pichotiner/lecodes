@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>«Влезет?» — план команды на хакатон LeCodes</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 13mm 15mm; }
+  :root {
+    --ink: #1c2230;
+    --muted: #5d6677;
+    --line: #e3e6ee;
+    --accent: #2b59d9;
+    --accent-soft: #eef2fd;
+    --good: #1f7a4d;
+    --good-soft: #e6f4ec;
+    --mid: #8a6100;
+    --mid-soft: #fbf1d9;
+    --bad: #b23a3a;
+    --bad-soft: #fbe9e9;
+    --f: #2b59d9;
+    --t: #1f7a4d;
+    --a: #a2471a;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.48; color: var(--ink); }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.3px; }
+  h2 { font-size: 14.5pt; margin: 22px 0 9px; font-weight: 700; padding-bottom: 5px; border-bottom: 2px solid var(--accent); break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 0 0 5px; font-weight: 700; break-after: avoid; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 0 0 7px; padding-left: 19px; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f4f8; padding: 0 4px; border-radius: 4px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; line-height: 1.4; background: #f5f6fa; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; margin: 4px 0 9px; white-space: pre-wrap; break-inside: avoid; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9.2pt; }
+
+  .header { border-left: 6px solid var(--accent); padding: 4px 0 4px 16px; margin-bottom: 16px; }
+  .header .sub { color: var(--muted); font-size: 11pt; }
+
+  .summary { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; break-inside: avoid; }
+  .summary h3 { color: var(--accent); }
+  .summary > :last-child { margin-bottom: 0; }
+
+  .warn { background: var(--mid-soft); border-radius: 10px; padding: 10px 14px; margin: 6px 0 10px; break-inside: avoid; }
+  .warn > :last-child { margin-bottom: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 9.4pt; }
+  th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.3px; }
+  tr { break-inside: avoid; }
+  tr.hl td { background: var(--accent-soft); }
+  table.compact td { padding: 3px 7px; }
+  table.cmd { table-layout: fixed; font-size: 8.9pt; }
+  table.cmd td { padding: 3px 6px; }
+  table.cmd col.c1 { width: 50%; }
+  table.cmd col.c2 { width: 34%; }
+  table.cmd col.c3 { width: 16%; }
+  td.when { white-space: nowrap; font-weight: 700; width: 74px; }
+
+  .chip { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 8.6pt; font-weight: 600; white-space: nowrap; }
+  .chip.good { background: var(--good-soft); color: var(--good); }
+  .chip.mid { background: var(--mid-soft); color: var(--mid); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; break-inside: avoid; }
+  .box > :last-child { margin-bottom: 0; }
+
+  .person { border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 10px; padding: 10px 13px; break-inside: avoid; }
+  .person.f { border-top-color: var(--f); }
+  .person.t { border-top-color: var(--t); }
+  .person.a { border-top-color: var(--a); }
+  .person h3 { font-size: 12.5pt; margin-bottom: 1px; }
+  .person .ai { font-size: 9pt; color: var(--muted); margin-bottom: 6px; }
+  .person > :last-child { margin-bottom: 0; }
+  .label { font-size: 8.3pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin: 6px 0 2px; }
+
+  .who { font-weight: 700; }
+  .who.f { color: var(--f); }
+  .who.t { color: var(--t); }
+  .who.a { color: var(--a); }
+
+  .tl td { font-size: 9pt; }
+  .tl td.f, .tl td.t, .tl td.a { width: 29%; }
+  .tl tr.cp td { background: var(--good-soft); font-weight: 600; }
+  .tl tr.sleep td { background: #f3f3f6; color: var(--muted); }
+
+  .page-break { break-before: page; margin-top: 0; }
+  .keep { break-inside: avoid; }
+  .footer-note { margin-top: 12px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8.5pt; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>«Влезет?» — план команды на хакатон LeCodes</h1>
+  <div class="sub">Филипп · Тимофей · Андрей · трек «Продукт» · версия от 28 ноября 2026</div>
+</div>
+
+<div class="summary">
+  <h3>Коротко</h3>
+  <p><b>Что делаем.</b> Приложение, в котором перед покупкой мебели или техники ставишь в комнату через камеру коробку её настоящего размера и сразу узнаёшь, влезет ли вещь в нишу и пройдёт ли в дверь. Размеры приложение берёт само по ссылке на товар или со скриншота карточки.</p>
+  <p><b>Кто за что.</b> <span class="who f">Филипп</span>&nbsp;— AR, сборка и публикация. <span class="who t">Тимофей</span>&nbsp;— сервер, ИИ, база и расчёт «влезет / не влезет». <span class="who a">Андрей</span>&nbsp;— экраны, дизайн, картинки, тексты, тестирование, видео и защита.</p>
+  <p style="margin-bottom:3px"><b>Шесть правил на все 48 часов:</b></p>
+  <ol style="margin-bottom:0">
+    <li>В первые 2 часа фиксируем общие типы и названия экранов, дальше каждый работает в своей папке.</li>
+    <li>Код живёт в GitHub, в LeCodes отправляет и публикует только Филипп.</li>
+    <li>Код от Claude проверяет Codex, код от Codex проверяет Claude. Перед каждым слиянием.</li>
+    <li>Сливаемся в main минимум раз в 3–4 часа и сразу публикуем рабочую версию.</li>
+    <li>Готовые примеры товаров и ручной ввод работают без ИИ: главный сценарий проходится, даже если ИИ упал.</li>
+    <li>С Ч+36 новые функции не делаем, только исправляем ошибки.</li>
+  </ol>
+</div>
+
+<h2>Команда и нейронки</h2>
+<div class="grid3">
+  <div class="person f">
+    <h3>Филипп</h3>
+    <div class="ai">Claude Max 5x</div>
+    <p class="label">Зона</p>
+    <p>AR-примерка и замер проёма, запасной режим «схема сверху», каркас приложения, слияние веток, отправка в LeCodes и публикация в LeStore.</p>
+    <p class="label">Нейронки</p>
+    <p>Claude Code на Opus для AR и сложной интеграции, Sonnet для рутины, чтобы беречь лимит. Самая трудная и рискованная часть идёт к самому большому запасу агентной работы. Claude ещё и проверяет код, который написал Codex.</p>
+  </div>
+  <div class="person t">
+    <h3>Тимофей</h3>
+    <div class="ai">Claude Pro + 2 × ChatGPT Plus</div>
+    <p class="label">Зона</p>
+    <p>Серверные функции, извлечение размеров по ссылке и скриншоту, база данных и история, расчёт «влезет / не влезет», тесты.</p>
+    <p class="label">Нейронки</p>
+    <p>Основной исполнитель&nbsp;— Codex, по очереди на двух аккаунтах Plus. Claude Pro (Claude Code на Sonnet) точечно: промпт извлечения размеров и проверка логики расчёта. Deep Research в ChatGPT до старта: как магазины показывают габариты.</p>
+  </div>
+  <div class="person a">
+    <h3>Андрей</h3>
+    <div class="ai">ChatGPT 5x + 3 × ChatGPT Plus</div>
+    <p class="label">Зона</p>
+    <p>Все экраны и переходы, дизайн, иконка и иллюстрации, тексты, тестирование на телефонах, видео для сдачи, карточка решения, сценарий защиты.</p>
+    <p class="label">Нейронки</p>
+    <p>Самый большой запас GPT. Codex для экранов: несколько задач параллельно, по экрану на задачу. Генерация картинок в ChatGPT для иконки, заставки, пустых состояний и обложки. ChatGPT для текстов и вопросов к защите.</p>
+  </div>
+</div>
+<p class="small muted" style="margin-top:6px">Роли можно поменять, если у кого-то другой опыт. Главное, чтобы у каждого была своя папка и свой кусок сценария.</p>
+
+<h2 class="page-break">Продукт</h2>
+<div class="summary">
+  <p style="margin:0"><b>Фраза для карточки:</b> «Примерь покупку у себя дома до заказа: коробка настоящего размера в комнате и честный ответ, влезет ли вещь и пройдёт ли она в дверь».</p>
+</div>
+
+<h3 style="margin-top:10px">Главный сценарий (то, что пройдёт эксперт)</h3>
+<ol>
+  <li><b>Главная.</b> Кнопка «Примерить» и 6 готовых примеров: диван, шкаф, холодильник, стиральная машина, кресло, телевизор 65". Ниже история примерок.</li>
+  <li><b>Что примеряем.</b> Вставить ссылку на товар, приложить скриншот или фото карточки, ввести размеры руками или выбрать пример.</li>
+  <li><b>Размеры.</b> Ширина × глубина × высота в сантиметрах, название, тип, откуда взяли. Всё можно поправить.</li>
+  <li><b>Примерка в AR.</b> Подсказка «медленно поведите телефоном над полом», потом коробка в натуральную величину с подписями размеров. Один палец двигает, два пальца поворачивают, масштаб выключен. Кнопки «поставить передо мной» и «повернуть на 90°».</li>
+  <li><b>Замер.</b> «Ниша» или «Дверь»: два тапа по краям, расстояние показано на линии. Высоту можно замерить или ввести.</li>
+  <li><b>Вердикт.</b> «Влезет, запас 6 см», «Впритык, запас 1 см» или «Не влезет, не хватает 4 см». Подсказка, если влезет только повёрнутым. Снимок экрана с коробкой сохраняется в историю.</li>
+</ol>
+
+<div class="grid3">
+  <div class="box">
+    <h3><span class="chip good">обязательно</span></h3>
+    <ul class="small">
+      <li>Шаги 1–6 выше полностью.</li>
+      <li>Три способа добавить товар и готовые примеры.</li>
+      <li>Запасной режим «схема сверху» без AR: товар в масштабе внутри введённой ниши.</li>
+      <li>Понятные состояния: нет камеры, нет AR, ИИ не нашёл размеры, нет сети.</li>
+      <li>История примерок на устройстве.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3><span class="chip mid">если успеем</span></h3>
+    <ul class="small">
+      <li>Размеры в упаковке: проверка двери и лифта по коробке.</li>
+      <li>Несколько товаров в одной сцене: диван и кресло рядом.</li>
+      <li>«Пройдёт ли в лифт»: ввод размеров лифта.</li>
+      <li>Поделиться снимком примерки.</li>
+      <li>Силуэт по типу товара вместо простой коробки.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3><span class="chip bad">не делаем</span></h3>
+    <ul class="small">
+      <li>Регистрацию и вход: история хранится по устройству, тестовые доступы не нужны.</li>
+      <li>Настоящие 3D-модели товаров.</li>
+      <li>Покупку, корзину, оплату.</li>
+      <li>Соцфункции и отзывы.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 style="margin-top:8px">Экраны и их названия в коде</h3>
+<p class="small">Корень экрана и кнопки получают эти имена через <code>.named("...")</code>: по ним работают автотесты.</p>
+<table class="compact">
+  <thead>  <tr><th>Экран</th><th>Название</th><th>Что на нём</th><th>Кто</th></tr></thead>
+  <tr><td>Главная</td><td><code>home</code></td><td>«Примерить», примеры, история</td><td><span class="who a">Андрей</span></td></tr>
+  <tr><td>Что примеряем</td><td><code>add</code></td><td>Ссылка, скриншот или фото, вручную</td><td><span class="who a">Андрей</span></td></tr>
+  <tr><td>Размеры</td><td><code>dims</code></td><td>Ш × Г × В, название, тип, источник, правка</td><td><span class="who a">Андрей</span></td></tr>
+  <tr><td>Примерка</td><td><code>fit</code></td><td>AR-сцена, коробка, замер, кнопки поверх сцены</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td>Вердикт</td><td><code>result</code></td><td>Влезет или нет, запас, снимок, «сохранить»</td><td><span class="who a">Андрей</span></td></tr>
+  <tr><td>Схема сверху</td><td><code>plan</code></td><td>Запасной режим без AR</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td>Примерка из истории</td><td><code>saved</code></td><td>Снимок, размеры, вердикт, «примерить снова»</td><td><span class="who a">Андрей</span></td></tr>
+</table>
+
+<h2>Как устроено</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>Приложение и AR (<span class="who f">Филипп</span>)</h3>
+    <ul class="small">
+      <li><code>ARScene</code>: камера, поиск пола, <code>scene.root</code> сам встаёт на пол перед человеком, <code>placeRoot()</code> переставляет его «передо мной».</li>
+      <li>Коробка&nbsp;— простой 3D-меш по размерам из сантиметров в метры: полупрозрачные грани, яркие рёбра, подписи размеров.</li>
+      <li>Жесты из SDK: один палец двигает, два вращают. Масштаб жестами выключаем, иначе пропадает весь смысл.</li>
+      <li>Замер: <code>scene.hitTest(x, y)</code> по двум тапам, метки через <code>scene.anchor()</code>, расстояние между точками.</li>
+      <li>Снимок с коробкой&nbsp;— <code>capture()</code>, он идёт в историю.</li>
+      <li>Кнопки поверх сцены&nbsp;— виджеты сцены (<code>UIWidget</code>), а не отдельный экран: открытие экрана закрывает сцену.</li>
+      <li>В браузере пол не находится и <code>hitTest</code> всегда пустой. Поэтому <code>ARScene.supported</code> проверяем заранее, а иначе открываем «схему сверху».</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Сервер, ИИ и база (<span class="who t">Тимофей</span>)</h3>
+    <ul class="small">
+      <li>Серверный код&nbsp;— файлы <code>*.server.ts</code>. Приложение вызывает их функции напрямую, пользователь определяется по устройству.</li>
+      <li><b>По ссылке:</b> проверяем кэш, затем <code>ai.send</code> с инструментом <code>ai.webFetch()</code> читает страницу и отвечает текстом. Вторым вызовом <code>ai.send&lt;ProductDraft&gt;</code> превращаем ответ в типизированные данные. В один вызов нельзя: типизированный ответ не работает вместе с веб-инструментами. Результат кладём в кэш по ссылке.</li>
+      <li><b>По скриншоту или фото:</b> один вызов <code>ai.send&lt;ProductDraft&gt;</code> с картинкой.</li>
+      <li>Ошибки ИИ (<code>credits</code>, <code>budget</code>, <code>busy</code>, <code>unavailable</code>) показываем по-человечески и предлагаем ввести вручную.</li>
+      <li>База: <code>defineDb</code> с моделями «товар» (кэш по ссылке) и «примерка» (история).</li>
+      <li>Расчёт вердикта&nbsp;— отдельный файл без ИИ и без сервера, весь покрыт тестами.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="box">
+    <h3>Как считаем вердикт</h3>
+    <ul class="small">
+      <li><b>Ниша:</b> товар стоит как есть или повёрнут на 90°. Влезает, если ширина и глубина помещаются в одном из двух положений и высота не больше высоты ниши.</li>
+      <li><b>Дверь:</b> перебираем три положения товара. Проходит, если какие-то две его стороны помещаются в ширину и высоту проёма. Учитываем размеры в упаковке, если они есть.</li>
+      <li><b>Запас</b>&nbsp;— наименьший зазор. От 3 см&nbsp;— «влезет», от 0 до 3 см&nbsp;— «впритык», меньше нуля&nbsp;— «не влезет на N см».</li>
+      <li>Порог 3 см закрывает погрешность замера телефоном, об этом пишем в подсказке.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Примерная структура репозитория</h3>
+    <table style="margin:0">
+      <tr><td><code>main.ts</code></td><td>вход в приложение</td><td><span class="who f">Филипп</span></td></tr>
+      <tr><td><code>src/shared/types.ts</code></td><td>общие типы</td><td>все</td></tr>
+      <tr><td><code>src/screens/</code></td><td>экраны</td><td><span class="who a">Андрей</span></td></tr>
+      <tr><td><code>src/ar/</code></td><td>AR и замер</td><td><span class="who f">Филипп</span></td></tr>
+      <tr><td><code>src/plan/</code></td><td>схема сверху</td><td><span class="who f">Филипп</span></td></tr>
+      <tr><td><code>src/logic/fit.ts</code></td><td>вердикт</td><td><span class="who t">Тимофей</span></td></tr>
+      <tr><td><code>server/*.server.ts</code></td><td>сервер и ИИ</td><td><span class="who t">Тимофей</span></td></tr>
+      <tr><td><code>tests/*.flow.json</code></td><td>сценарии</td><td>все</td></tr>
+      <tr><td><code>docs/CONTEXT.md</code></td><td>контекст</td><td>все</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="keep">
+<h3 style="margin-top:6px">Общие типы: пишем первыми, в файле <code>src/shared/types.ts</code></h3>
+<p class="small">Размеры везде в сантиметрах. Пока сервер не готов, экраны работают на заглушках с этими же типами.</p>
+<pre>type Dims = { width: number; depth: number; height: number }
+
+type Category = "sofa" | "wardrobe" | "fridge" | "washer" | "armchair" | "tv" | "other"
+
+type Product = {
+  id: string
+  title: string
+  category: Category
+  size: Dims
+  packed?: Dims
+  source: "preset" | "link" | "photo" | "manual"
+  url?: string
+}
+
+type ProductDraft = Omit&lt;Product, "id"&gt; &amp; { confidence: number; foundWhere: string }
+
+type Opening = { kind: "niche" | "door"; width: number; height?: number; depth?: number }
+
+type Verdict = { fits: "yes" | "tight" | "no"; gapCm: number; rotated: boolean; note: string }
+
+type Fitting = { id: string; product: Product; opening?: Opening; verdict?: Verdict; photoId?: string; createdAt: number }
+
+server/dims.server.ts      fromLink(url: string): Promise&lt;ProductDraft&gt;
+                           fromPhoto(photo: File): Promise&lt;ProductDraft&gt;
+server/fittings.server.ts  save(fitting): Promise&lt;Fitting&gt;   list(): Promise&lt;Fitting[]&gt;   remove(id): Promise&lt;void&gt;
+src/logic/fit.ts           verdict(size: Dims, opening: Opening): Verdict</pre>
+</div>
+
+<h2>Как работаем вместе</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>Код и публикация</h3>
+    <ul class="small">
+      <li>Один репозиторий на GitHub, ветки <code>ar</code>, <code>server</code>, <code>ui</code>. В main сливаемся маленькими кусками, не реже раза в 3–4 часа.</li>
+      <li><code>lecodes push</code> отправляет на платформу всё дерево целиком и отказывает, если там уже другая версия. Поэтому push и <code>lecodes publish</code> делает только Филипп и только из main.</li>
+      <li>Остальные запускают приложение у себя через <code>lecodes dev</code> и сканируют QR телефоном.</li>
+      <li>Папку <code>.lecodes/</code> в git не кладём: <code>lecodes init</code> сам пишет это в <code>.gitignore</code>.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Общая память для нейронок</h3>
+    <ul class="small">
+      <li><code>lecodes init</code> создаёт <b>CLAUDE.md</b>: как запускать приложение без телефона, как писать автотесты и где документация (<code>le.codes/llms.txt</code>). Claude Code читает его сам.</li>
+      <li>Codex читает <b>AGENTS.md</b>: копируем туда тот же текст.</li>
+      <li>В <b>docs/CONTEXT.md</b> держим продукт, экраны, общие типы и кто за что отвечает. Обе инструкции ссылаются на него, так все шесть нейронок знают одно и то же.</li>
+      <li>Важное решение принято&nbsp;— сразу дописываем его в CONTEXT.md.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:10px">
+  <div class="box">
+    <h3>Проверка без телефона и на телефоне</h3>
+    <ul class="small">
+      <li><code>lecodes render --png shot.png</code>&nbsp;— скриншот любого экрана. Нейронка сама видит, что нарисовала.</li>
+      <li><code>lecodes test</code>&nbsp;— сценарии из <code>tests/*.flow.json</code>: нажать, ввести, проверить текст и экран. Перед каждым слиянием тесты зелёные.</li>
+      <li><code>lecodes render --desktop</code>&nbsp;— настоящая отрисовка 3D на Windows: коробку можно проверить без телефона.</li>
+      <li><code>lecodes dev --android --time 12 --png phone.png</code>&nbsp;— запуск на Android по USB со скриншотом. Так нейронка Филиппа проверяет AR на живом телефоне.</li>
+      <li>Проверка типов: <code>bunx -p typescript tsc --noEmit</code>.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Перекрёстная проверка и лимиты</h3>
+    <ul class="small">
+      <li>Перед слиянием ветку смотрит нейронка другой фирмы: код Филиппа&nbsp;— Codex Андрея или Тимофея, код Тимофея и Андрея&nbsp;— Claude Code Филиппа. Разные модели ловят разные ошибки.</li>
+      <li>Уткнулся в лимит&nbsp;— переходишь на свой второй аккаунт или другую нейронку, а не ждёшь.</li>
+      <li>Перед сном каждый ставит агенту длинную задачу с понятным критерием готовности: прогнать набор товаров, дописать тесты, причесать экраны.</li>
+      <li>Утром проверяем, что агенты сделали ночью, и только потом сливаем.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 style="margin-top:12px">Шаблон задачи для любой нейронки</h3>
+<pre>Прочитай CLAUDE.md (или AGENTS.md) и docs/CONTEXT.md.
+Задача: одна конкретная вещь, например «коробка по размерам из Product.size стоит на полу и двигается пальцем».
+Можно менять: src/ar/*. Нельзя трогать: src/screens/*, server/*, src/shared/types.ts.
+Документация: https://le.codes/llms.txt, нужный раздел открой как .md.
+Готово, когда: lecodes test зелёный, tsc без ошибок, приложен скриншот lecodes render --png.
+В конце: что сделано, что не проверено, какие решения принял.</pre>
+
+<h2>До старта (правила это разрешают)</h2>
+<div class="warn small">
+  <p>Учить документацию, готовить окружение и пробовать в учебных проектах можно. Конкурсную версию собираем за 48 часов. Всё, что сделали до старта, честно пишем в карточке: учебные проекты выбрасываем и переносим только знания и мелкие куски.</p>
+</div>
+
+<div class="box" style="margin-bottom:10px">
+  <h3>Все трое</h3>
+  <ul class="small">
+    <li>Аккаунт на le.codes, приложение LeCodes на телефоне, Node.js, <code>npm i -g lecodes-cli</code>, <code>lecodes login</code>.</li>
+    <li>Проверить, что le.codes открывается с вашего компьютера и сети: с одного нашего ПК сайт не открылся. Если так&nbsp;— разбираемся до старта.</li>
+    <li>Свои нейронки установлены и залогинены: Claude Code у Филиппа и Тимофея, Codex у Тимофея и Андрея.</li>
+    <li>Выяснить, у кого какой телефон. Нужен хотя бы один Android и один iPhone с поддержкой AR.</li>
+    <li>Прочитать <code>le.codes/llms.txt</code> и разделы про AR, интерфейс, сервер, ИИ и базу. Договориться о времени старта и сна, назначить капитана.</li>
+  </ul>
+</div>
+
+<div class="grid3">
+  <div class="person f">
+    <h3>Филипп</h3>
+    <ul class="small">
+      <li>Учебная коробка на полу через <code>lecodes dev</code>: пол, <code>hitTest</code>, жесты, <code>capture()</code>.</li>
+      <li><b>Главное:</b> опубликовать учебный проект и открыть из LeStore по QR. Если он откроется в браузере, а не в приложении LeCodes, AR не будет. Тогда главным станет «схема сверху».</li>
+      <li>Кто владелец проекта на le.codes (с него списываются ИИ-кредиты) и можно ли добавить участников.</li>
+      <li>Баланс ИИ-кредитов и лимит бюджета.</li>
+    </ul>
+  </div>
+  <div class="person t">
+    <h3>Тимофей</h3>
+    <ul class="small">
+      <li>Набор из 30 товаров (Ozon, WB, Маркет, Леруа, Hoff, М.Видео, DNS): ссылка, скриншот характеристик, правильные размеры.</li>
+      <li>Учебный <code>ai.send</code> с <code>ai.webFetch()</code>: какие магазины читаются и сколько это стоит.</li>
+      <li>Отвечает ли ИИ под <code>lecodes dev</code> локально или только после отправки на платформу.</li>
+      <li>Черновик промпта извлечения размеров.</li>
+    </ul>
+  </div>
+  <div class="person a">
+    <h3>Андрей</h3>
+    <ul class="small">
+      <li>Макеты 7 экранов в <code>lecodes design</code> (есть MCP для нейронок) или Figma.</li>
+      <li>Стиль: цвета, шрифт, иконки, кнопки поверх камеры.</li>
+      <li>3 варианта иконки и обложки в ChatGPT.</li>
+      <li>Тексты интерфейса: кнопки, подсказки, ошибки.</li>
+      <li>Как записать экран телефона с AR.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>48 часов по часам</h2>
+<p class="small muted">Ч+0&nbsp;— старт конкурсной разработки. Когда организаторы объявят время, привяжем часы к реальным. Зелёные строки&nbsp;— контрольные точки: созвон на 10 минут и публикация в LeStore.</p>
+<table class="tl">
+  <thead>  <tr><th>Когда</th><th><span class="who f">Филипп</span></th><th><span class="who t">Тимофей</span></th><th><span class="who a">Андрей</span></th></tr></thead>
+  <tr><td class="when">Ч+0–2</td><td class="f">Проект в LeCodes, <code>lecodes init</code>, репозиторий, CLAUDE.md, AGENTS.md, CONTEXT.md, общие типы. Пустая публикация в LeStore.</td><td class="t">Модели базы, заглушки <code>fromLink</code> и <code>fromPhoto</code> с фиксированными размерами, пустые <code>save</code> и <code>list</code>.</td><td class="a">Переходы <code>home → add → dims → fit → result</code> на заглушках, стиль и общие компоненты.</td></tr>
+  <tr class="cp"><td class="when">Ч+2</td><td colspan="3">Пустое приложение с переходами открывается из LeStore по QR на Android и iPhone. Если нет&nbsp;— сразу пишем в поддержку LeCodes.</td></tr>
+  <tr><td class="when">Ч+2–8</td><td class="f">AR-сцена: пол, коробка по размерам, рёбра и подписи, «поставить передо мной», жесты без масштаба.</td><td class="t"><code>fromPhoto</code>, потом <code>fromLink</code> в два шага и кэш. Прогон на наборе из 30 товаров, считаем точность.</td><td class="a">Главная с примерами, экран «Что примеряем» (три способа), «Размеры» с правкой, состояния загрузки и ошибок.</td></tr>
+  <tr class="cp"><td class="when">Ч+8</td><td colspan="3">Коробка нужного размера стоит на полу на телефоне. ИИ достаёт размеры хотя бы со скриншота. Экраны кликаются.</td></tr>
+  <tr><td class="when">Ч+8–14</td><td class="f">Замер ниши и двери двумя тапами, связка «Размеры → Примерка → Вердикт», <code>capture()</code>.</td><td class="t"><code>fit.ts</code> с тестами на все случаи: поворот, дверь, упаковка, пороги. Сохранение и список примерок.</td><td class="a">Экраны «Вердикт» и «Из истории», подключение к серверу, подсказка при первом открытии AR.</td></tr>
+  <tr class="cp"><td class="when">Ч+14</td><td colspan="3"><b>Первый сквозной сценарий</b>: пример или ссылка → размеры → AR → замер → вердикт → история. Публикуем v0.1.</td></tr>
+  <tr class="sleep"><td class="when">Ч+14–21</td><td colspan="3">Ночь 1: каждый спит 6 часов, со сдвигом на час. Перед сном агентам: Тимофей&nbsp;— улучшить промпт на тестовом наборе, Андрей&nbsp;— автотесты всех экранов, Филипп&nbsp;— заготовка «схемы сверху».</td></tr>
+  <tr><td class="when">Ч+21–30</td><td class="f">Режим «схема сверху» без AR, «повернуть на 90°», вид коробки, поведение при плохом свете и однотонном полу.</td><td class="t">Размеры в упаковке, проверка двери по упаковке, ошибки и таймауты ИИ, понятные сообщения, уверенность и источник размеров.</td><td class="a">Полировка всех экранов, иллюстрации, иконка, пустые состояния, тексты. Первый прогон на чужом человеке.</td></tr>
+  <tr class="cp"><td class="when">Ч+30</td><td colspan="3">Всё обязательное готово. Человек не из команды прошёл сценарий без подсказок. Публикуем v0.5.</td></tr>
+  <tr><td class="when">Ч+30–36</td><td class="f">Из списка «если успеем»: несколько товаров в сцене. Проверка чужих веток.</td><td class="t">«Пройдёт ли в лифт», «поделиться». Перекрёстная проверка кода.</td><td class="a">Каждый проходит сценарий на своём телефоне трижды, ошибки в общий список. Черновик видео.</td></tr>
+  <tr class="cp"><td class="when">Ч+36</td><td colspan="3"><b>Стоп новым функциям.</b> Дальше только исправления. Публикуем v0.9.</td></tr>
+  <tr class="sleep"><td class="when">Ч+36–41</td><td colspan="3">Ночь 2: каждый спит 4–5 часов со сдвигом. Агентам только исправления из списка ошибок с тестом на каждую.</td></tr>
+  <tr><td class="when">Ч+41–45</td><td class="f">Исправления, финальная сборка, проверка на всех телефонах.</td><td class="t">Исправления, кредиты и лимит бюджета ИИ на время оценки, тексты для карточки.</td><td class="a">Финальное видео, карточка решения, скриншоты, сценарий защиты.</td></tr>
+  <tr class="cp"><td class="when">Ч+45–46</td><td colspan="3"><b>Финальная публикация в LeStore.</b> Каждый открывает её по QR и проходит сценарий целиком.</td></tr>
+  <tr><td class="when">Ч+46–48</td><td colspan="3">Запас. Публикуем снова, только если нашли критическую ошибку и исправление проверено на двух телефонах.</td></tr>
+</table>
+
+<h2>Риски и запасные планы</h2>
+<table>
+  <tr><th style="width:34%">Что может пойти не так</th><th>Что делаем</th></tr>
+  <tr><td><b>Из LeStore приложение открывается без AR</b> (в браузере или на телефоне без ARCore / ARKit)</td><td>Проверяем до старта и в Ч+2. Режим «схема сверху» делаем полноценным: он показывает тот же вердикт по введённым размерам ниши.</td></tr>
+  <tr><td><b>Магазины не пускают ИИ на страницу</b></td><td>Скриншот карточки как равноправный способ, а не запасной. Готовые примеры. Ручной ввод всегда под рукой.</td></tr>
+  <tr><td><b>Кончились ИИ-кредиты или упал ИИ во время оценки</b></td><td>Примеры и ручной ввод работают без ИИ. Кэш по ссылкам. Запас кредитов и лимит бюджета проверяем в Ч+41. Сообщение «введите размеры вручную» вместо ошибки.</td></tr>
+  <tr><td><b>ИИ ошибся в размерах</b></td><td>Экран подтверждения с правкой, источник и уверенность видны. Тестовый набор из 30 товаров меряет точность с первых часов.</td></tr>
+  <tr><td><b>Телефон мерит с погрешностью</b></td><td>Порог «впритык» 3 см и честная подсказка. Высоту ниши можно ввести руками.</td></tr>
+  <tr><td><b>Плохой свет или однотонный пол у эксперта</b></td><td>Подсказка «поведите телефоном», кнопка «поставить передо мной»: коробка встаёт и без найденного пола.</td></tr>
+  <tr><td><b>Мешаем друг другу в коде</b></td><td>Свои папки, общие типы зафиксированы в Ч+2, слияние раз в 3–4 часа, публикует один человек.</td></tr>
+  <tr><td><b>Кончились лимиты нейронок</b></td><td>Второй аккаунт или другая модель. Тяжёлые задачи на ночь. Мелочи руками.</td></tr>
+  <tr><td><b>Не успеваем к Ч+14</b></td><td>Режем: замер проёма заменяем ручным вводом, ссылку оставляем только через скриншот. Сквозной сценарий важнее всего остального.</td></tr>
+</table>
+
+<h2>Сдача и защита</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>Карточка решения (<span class="who a">Андрей</span>, тексты <span class="who t">Тимофей</span>)</h3>
+    <ul class="small">
+      <li>Название, состав команды, превью в один абзац.</li>
+      <li>Что было до старта (учебные проекты) и что сделано за 48 часов.</li>
+      <li>Главный сценарий по шагам, ссылка на LeStore, короткая инструкция.</li>
+      <li>Внешние сервисы: только встроенный ИИ LeCodes, тестовые доступы не нужны.</li>
+      <li>Видео 1–2 минуты: пример или ссылка → размеры → коробка в комнате → замер двери → вердикт → история.</li>
+      <li>По желанию: какими нейронками делали.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Защита: 5 минут живого показа</h3>
+    <ul class="small">
+      <li><b>0:00–0:30</b>&nbsp;— проблема: «купили диван, а он не прошёл в дверь».</li>
+      <li><b>0:30–3:30</b>&nbsp;— живой показ: ссылка → размеры → коробка в комнате → замер → вердикт.</li>
+      <li><b>3:30–5:00</b>&nbsp;— что взяли из LeCodes и почему: AR в натуральную величину, встроенный ИИ читает страницы и фото без своих ключей, база для истории, автотесты без телефона.</li>
+      <li>Заранее 10–15 вероятных вопросов экспертов с ответами (ChatGPT Андрея их накидает, отвечаем сами).</li>
+      <li>Запасное видео на случай, если живой AR подведёт на созвоне.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="page-break">Шпаргалка команд</h2>
+<table class="cmd">
+  <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+  <thead>  <tr><th>Команда</th><th>Что делает</th><th>Кто</th></tr></thead>
+  <tr><td><code>npm i -g lecodes-cli</code></td><td>Установить CLI</td><td>все</td></tr>
+  <tr><td><code>lecodes login</code></td><td>Войти в аккаунт le.codes</td><td>все</td></tr>
+  <tr><td><code>lecodes init vlezet</code></td><td>Создать проект с CLAUDE.md и тестом</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes link</code></td><td>Привязать проект к платформе</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes dev</code></td><td>Запуск на телефоне по QR</td><td>все</td></tr>
+  <tr><td><code>lecodes dev --android --time 12 --png phone.png</code></td><td>Android по USB со скриншотом</td><td>все</td></tr>
+  <tr><td><code>lecodes render --png shot.png</code></td><td>Скриншот без телефона</td><td>все</td></tr>
+  <tr><td><code>lecodes render src/screens/home.ts --png home.png</code></td><td>Скриншот одного экрана</td><td><span class="who a">Андрей</span></td></tr>
+  <tr><td><code>lecodes render --desktop --png 3d.png</code></td><td>Настоящая отрисовка 3D</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes test</code></td><td>Все сценарии из tests/</td><td>все</td></tr>
+  <tr><td><code>lecodes call server/dims.server.ts#fromLink "ссылка"</code></td><td>Вызов серверной функции</td><td><span class="who t">Тимофей</span></td></tr>
+  <tr><td><code>bunx -p typescript tsc --noEmit</code></td><td>Проверка типов</td><td>все</td></tr>
+  <tr><td><code>lecodes status &nbsp;/&nbsp; lecodes diff</code></td><td>Отличия от платформы</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes push -m "что сделали"</code></td><td>Отправить на платформу, только из main</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes publish</code></td><td>Опубликовать, в том числе в LeStore</td><td><span class="who f">Филипп</span></td></tr>
+  <tr><td><code>lecodes releases use &lt;версия&gt;</code></td><td>Откатиться на рабочую версию</td><td><span class="who f">Филипп</span></td></tr>
+</table>
+<p class="small">Документация для людей и нейронок: <code>le.codes/llms.txt</code>&nbsp;— карта документации и рецепты; <code>le.codes/docs/api/&lt;раздел&gt;/&lt;страница&gt;.md</code>&nbsp;— одна страница; <code>le.codes/llms-full.txt</code>&nbsp;— всё одним файлом. Открывать нужно адреса с <code>.md</code>: обычные страницы сайта нейронке отдают пустоту. Флаги любой команды: <code>lecodes &lt;команда&gt; --help</code>.</p>
+
+<div class="keep">
+<h2>Что решить до старта</h2>
+<ol>
+  <li>Кто капитан и чей аккаунт владеет проектом на le.codes.</li>
+  <li>У кого какие телефоны и кто проверяет AR из LeStore на Android и iPhone.</li>
+  <li>Время старта и график сна, когда организаторы объявят даты.</li>
+  <li>Сколько ИИ-кредитов на аккаунте владельца и какой лимит бюджета ставим.</li>
+  <li>Где общаемся: чат для статусов «сделал / делаю / мешает» и голос для созвонов в контрольных точках.</li>
+</ol>
+<div class="footer-note">Основа: условия трека «Продукт» и критерии оценки от организаторов, описание SDK и CLI из пакета lecodes-cli 2.14.8. Имена функций взяты из SDK, перед стартом сверяем их с документацией le.codes.</div>
+</div>
+
+</body>
+</html>
