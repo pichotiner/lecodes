@@ -1,0 +1,13 @@
+{
+  "name": "manual",
+  "steps": [
+    { "tap": "home-manual", "expect": { "screen": "dims" } },
+    { "type": "dims-title", "text": "Комод" },
+    { "type": "dims-width", "text": "120" },
+    { "type": "dims-depth", "text": "50" },
+    { "type": "dims-height", "text": "90" },
+    { "tap": "dims-plan", "expect": { "screen": "plan", "text": "Комод" } },
+    { "type": "plan-width", "text": "40", "expect": { "text": "Не влезет" } },
+    { "screenshot": "plan-no.png" }
+  ]
+}

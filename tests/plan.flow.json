@@ -1,0 +1,13 @@
+{
+  "name": "plan",
+  "steps": [
+    { "expect": { "screen": "home", "text": "Влезет?" } },
+    { "tap": "preset-fridge", "expect": { "screen": "dims", "value": { "target": "dims-width", "equals": "60" } } },
+    { "tap": "dims-plan", "expect": { "screen": "plan" } },
+    { "type": "plan-width", "text": "70", "expect": { "text": "Влезет" } },
+    { "screenshot": "plan-yes.png" },
+    { "tap": "plan-switch", "expect": { "text": "дверной проём" } },
+    { "tap": "plan-done", "expect": { "screen": "result", "text": "Влезет" } },
+    { "tap": "result-home", "expect": { "screen": "home" } }
+  ]
+}
