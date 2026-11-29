@@ -3,18 +3,24 @@ import type { Product, Opening, Verdict } from "./types"
 
 const light = {
   scheme: "light" as const,
-  bg: "#FFFFFF", card: "#F7F9FA", ink: "#0F1419", muted: "#536471", line: "#CFD9DE", control: "#7F8F99",
-  accent: "#1D9BF0", accentText: "#087ABC", primary: "#0F1419",
+  bg: "#FFFFFF", card: "#F3F8F8", ink: "#0E1A1C", muted: "#4F6468", line: "#D3E1E2", control: "#7C9295",
+  accent: "#0EA5A4", accentText: "#0B7C7B", primary: "#0B7C7B",
   good: "#147347", mid: "#855800", bad: "#AA2941",
-  grid: "#AAB8C2", outline: "#596670", guide: "#8396A3", opening: "#DFE7EC",
+  grid: "#A9C1C3", outline: "#566A6D", guide: "#7F9A9D", opening: "#DDEBEC",
+  primaryGradient: "linear-gradient(120deg, #0B6E6D, #0E8FA6)",
+  primaryGlow: "0 6px 18px rgba(14,165,164,.28)",
+  pageGlow: "radial-gradient(circle at 85% -5%, rgba(34,211,238,.13), rgba(34,211,238,0) 55%)",
 }
 
 const dark = {
   scheme: "dark" as const,
-  bg: "#000000", card: "#101214", ink: "#E7E9EA", muted: "#9A9FA4", line: "#2F3336", control: "#66737D",
-  accent: "#1D9BF0", accentText: "#1D9BF0", primary: "#1D9BF0",
+  bg: "#15191A", card: "#1D2325", ink: "#E6EEEF", muted: "#97A8AA", line: "#30393B", control: "#687A7D",
+  accent: "#2DD4BF", accentText: "#5EE2D0", primary: "#2DD4BF",
   good: "#52D8A0", mid: "#FFCA65", bad: "#FF869F",
-  grid: "#303337", outline: "#DCE0E3", guide: "#728895", opening: "#24272A",
+  grid: "#353F41", outline: "#DCE3E3", guide: "#7B9194", opening: "#283133",
+  primaryGradient: "linear-gradient(120deg, #2DD4BF, #38D0F0)",
+  primaryGlow: "0 0 22px rgba(45,212,191,.36)",
+  pageGlow: "radial-gradient(circle at 85% -5%, rgba(34,211,238,.15), rgba(34,211,238,0) 55%)",
 }
 
 const preference = signal<"light" | "dark">("light").stored("vlezet.appearance.v1")
@@ -26,13 +32,13 @@ export const toggleTheme = () => {
 }
 
 export const pageStyle = () => ({
-  backgroundColor: colors.bg, colorScheme: colors.scheme,
+  backgroundColor: colors.bg, bgGradient: colors.pageGlow, colorScheme: colors.scheme,
   paddingTop: "safe-top" as const, paddingBottom: "safe-bottom" as const,
 })
 
 export const primaryButton = (text: string, name: string, onClick: () => void) =>
   UIButton(UIText(text).style({ color: colors.bg, fontSize: 16, fontWeight: 600 }))
-    .style({ backgroundColor: colors.primary, borderRadius: 24, minHeight: 48, paddingHorizontal: 18, $pressed: { opacity: .82 } })
+    .style({ backgroundColor: colors.primary, bgGradient: colors.primaryGradient, boxShadow: colors.primaryGlow, borderRadius: 24, minHeight: 48, paddingHorizontal: 18, $pressed: { opacity: .82 } })
     .named(name)
     .onClick(onClick)
 

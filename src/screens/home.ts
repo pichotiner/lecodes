@@ -20,7 +20,7 @@ const row = (p: Product, onPick: (p: Product) => void) =>
     UIColumn(copy(p.title, 15, true), copy(sizeText(p.size), 14)).style({ flexGrow: 1, gap: 2 }),
     copy("›", 20),
   ).style({ width: "100%", alignItems: "center", gap: 12 }))
-    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.line,
+    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: "#00000000", borderTopWidth: 1, borderColor: colors.line,
       borderRadius: 0, $pressed: { backgroundColor: colors.card } }).named(p.id).onClick(() => onPick(p))
 
 export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void, onTheme: () => void) =>
