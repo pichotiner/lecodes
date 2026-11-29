@@ -19,3 +19,9 @@ design/comments/
 # Local notes & dumps (uncomment to ignore)
 # *.json
 # notes.md
+
+# Syncthing in-progress temp files (never project content)
+.syncthing.*
+
+# OpenCode settings for agents, not app content
+opencode.json
