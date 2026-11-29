@@ -1,4 +1,5 @@
-import type { Opening, Verdict } from "./types"
+import { fitProduct } from "../logic/fit"
+import type { Product, Opening, Verdict } from "./types"
 
 const light = {
   scheme: "light" as const,
@@ -55,16 +56,40 @@ export const verdictColor = (fits: "yes" | "tight" | "no") =>
 export const verdictTitle = (fits: "yes" | "tight" | "no") =>
   fits === "yes" ? "Влезет" : fits === "tight" ? "Впритык" : "Не влезет"
 
-export const describeVerdict = (v: Verdict, o: Opening) => {
+const cm = (value: number) => String(value).replace(".", ",")
+
+export const measureSource = (opening: Opening) => {
+  if (opening.method === "manual") return "По введённым размерам"
+  if (opening.method === "ar") return "Ширина измерена камерой. При малом запасе перепроверьте рулеткой."
+  return ""
+}
+
+export const describeVerdict = (v: Verdict, o: Opening, product: Product) => {
   const needsDepth = o.kind === "niche" && o.depth === undefined
   const needsHeight = o.height === undefined
-  if (!needsDepth && !needsHeight) return { title: verdictTitle(v.fits), note: v.note }
   const missing = [needsDepth && "глубину", needsHeight && "высоту"].filter(Boolean).join(" и ")
-  const axes = ["ширине", o.kind === "niche" && !needsDepth && "глубине", !needsHeight && "высоте"].filter(Boolean).join(" и ")
+  const measured = ["ширине", o.kind === "niche" && !needsDepth && "глубине", !needsHeight && "высоте"].filter(Boolean).join(" и ")
   const status = v.fits === "yes" ? "проходит" : v.fits === "tight" ? "впритык" : "не проходит"
-  const gap = v.fits === "no" ? `Не хватает ${Math.abs(v.gapCm)} см.` : `Запас ${v.gapCm} см.`
-  const turn = !v.rotated ? "" : o.kind === "door" ? " Расчёт с поворотом вещи." : " Расчёт с поворотом на 90°."
-  return { title: `По ${axes} ${status}`, note: `${gap}${turn} Проверьте также ${missing} ${o.kind === "door" ? "проёма" : "ниши"}.` }
+  const title = missing ? `По ${measured} ${status}` : verdictTitle(v.fits)
+  const notes: string[] = []
+  let clearance = v.clearance
+  if (!clearance) {
+    const previous = fitProduct(product, o)
+    if (previous.gapCm === v.gapCm && previous.rotated === v.rotated && previous.fits === v.fits) clearance = previous.clearance
+  }
+  const gap = cm(Math.abs(v.gapCm))
+  const axis = clearance && { width: "ширине", depth: "глубине", height: "высоте" }[clearance.axis]
+  const summary = v.gapCm < 0 ? `Не хватает ${gap} см` : v.gapCm === 0 ? "Без зазора" : `Общий запас ${gap} см`
+  const note = axis ? `${summary} по ${axis}.` : `${summary}.`
+  if (clearance) {
+    const what = o.kind === "door" ? "Проём" : "Ниша"
+    const item = o.kind === "door" && product.packed ? "упаковка" : "вещь"
+    const relation = Math.abs(clearance.available - clearance.needed - v.gapCm) < 1e-8 ? "=" : "≈"
+    notes.push(`${what} ${cm(clearance.available)} − ${item} ${cm(clearance.needed)} ${relation} ${cm(v.gapCm)} см.`)
+  }
+  if (v.rotated) notes.push(o.kind === "door" ? "С учётом поворота вещи." : "При повороте на 90°.")
+  if (missing) notes.push(`Проверьте также ${missing} ${o.kind === "door" ? "проёма" : "ниши"}.`)
+  return { title, note, details: notes.join(" ") }
 }
 
 export const sizeText = (size: { width: number; depth: number; height: number }) =>

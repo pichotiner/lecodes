@@ -54,6 +54,7 @@ export const planScreen = (onDone: () => void) => {
     }
     const opening: Opening = {
       kind,
+      method: "manual",
       width,
       depth: kind === "niche" ? toNumber(depthInput.value) : undefined,
       height: toNumber(heightInput.value),
@@ -61,16 +62,18 @@ export const planScreen = (onDone: () => void) => {
     const result = fitProduct(product, opening)
     session.opening = opening
     session.verdict = result
-    const description = describeVerdict(result, opening)
+    const description = describeVerdict(result, opening, product)
     verdictText.text = description.title
     verdictText.style({ color: verdictColor(result.fits) })
-    noteText.text = description.note
+    noteText.text = [description.note, description.details].filter(Boolean).join("\n")
     drawPlan(canvas, sizeThrough(product, opening), opening, result)
   }
 
   const widthInput = numberInput("Ширина, см", "plan-width", recalc)
   const depthInput = numberInput("Глубина, см", "plan-depth", recalc)
   const heightInput = numberInput("Высота, см", "plan-height", recalc)
+
+  heightInput.style({ enterKey: "done" }).onSubmit(() => heightInput.blur())
 
   const switchKind = () => {
     kind = kind === "niche" ? "door" : "niche"
@@ -100,11 +103,12 @@ export const planScreen = (onDone: () => void) => {
       UIRow(...[["Ширина", widthInput], ["Глубина", depthInput], ["Высота", heightInput]].map(([label, input]) =>
         UIColumn(UIText(`${label}, см`).style({ fontSize: 13, color: colors.muted }), input as UIInput)
           .style({ flexBasis: 0, flexGrow: 1, gap: 4 }))).style({ gap: 8 }),
-      UIImage(canvas).style({ width: "100%", aspectRatio: 320 / 170, objectFit: "contain", borderRadius: 10 }),
       verdictText,
       noteText,
-      primaryButton("Готово", "plan-done", done),
-    ).style({ flexGrow: 1, padding: 20, gap: 14 }),
+      UIImage(canvas).style({ width: "100%", aspectRatio: 320 / 170, objectFit: "contain", borderRadius: 10 }),
+    ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 20, paddingVertical: 12, gap: 10 }),
+    UIColumn(primaryButton("К результату", "plan-done", done))
+      .style({ paddingHorizontal: 20, paddingVertical: 8, flexShrink: 0 }),
   )
     .style(pageStyle())
     .named("plan")

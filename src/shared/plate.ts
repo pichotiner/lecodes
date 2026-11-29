@@ -20,7 +20,7 @@ export const study = (size: Dims, opening?: Opening | null, result?: Verdict | n
   const ribs = Array.from({length: 20},(_,i)=>line(p(W*(i+1)/21,0,0),p(W*(i+1)/21,H,0),"#999fa3",.55)).join("")
   const edge = colors.outline, blue=colors.accent, r=wall*k
   let guide = ""
-  if (opening?.kind === "niche") {
+  if (opening?.kind === "niche" && (!result?.clearance || result.clearance.axis === "width")) {
     guide = line(p(r,0,0),p(r,H+6,0),blue)+line(p(r,H+6,0),p(r,H+6,Z),blue)
       +line(p(W,0,0),p(W,-8,0),blue)+line(p(r,0,0),p(r,-8,0),blue)+line(p(W,-5,0),p(r,-5,0),blue,1.8)
   }

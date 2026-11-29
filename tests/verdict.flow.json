@@ -6,8 +6,8 @@
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":220,"depth":95,"height":85},{"kind":"niche","width":221}],"expect":{"result":{"fits":"tight","gapCm":1,"rotated":false}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":220,"depth":95,"height":85},{"kind":"niche","width":220}],"expect":{"result":{"fits":"tight","gapCm":0,"rotated":false}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":220,"depth":95,"height":85},{"kind":"niche","width":216}],"expect":{"result":{"fits":"no","gapCm":-4,"rotated":false}}},
-    {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":66,"height":190},{"kind":"niche","width":70,"height":185}],"expect":{"result":{"fits":"no","gapCm":-5,"rotated":false}}},
-    {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":66,"height":190},{"kind":"niche","width":70,"depth":60}],"expect":{"result":{"fits":"tight","gapCm":0,"rotated":true}}},
+    {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":66,"height":190},{"kind":"niche","width":70,"height":185}],"expect":{"result":{"fits":"no","gapCm":-5,"rotated":false,"clearance":{"axis":"height","available":185,"needed":190}}}},
+    {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":66,"height":190},{"kind":"niche","width":70,"depth":60}],"expect":{"result":{"fits":"tight","gapCm":0,"rotated":true,"clearance":{"axis":"depth","available":60,"needed":60}}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":100,"depth":40,"height":80},{"kind":"niche","width":50,"depth":110}],"expect":{"result":{"fits":"yes","gapCm":10,"rotated":true}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":50,"height":80},{"kind":"niche","width":62,"depth":70}],"expect":{"result":{"fits":"yes","gapCm":10,"rotated":true}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":60,"height":80},{"kind":"niche","width":61,"depth":61}],"expect":{"result":{"fits":"tight","gapCm":1,"rotated":false}}},
@@ -19,8 +19,8 @@
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":220,"depth":95,"height":85},{"kind":"door","width":80,"height":200}],"expect":{"result":{"fits":"no","gapCm":-5,"rotated":true}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":160,"depth":60,"height":220},{"kind":"door","width":80,"height":200}],"expect":{"result":{"fits":"yes","gapCm":20,"rotated":true}}},
     {"call":"server/verdict.server.ts#verdictOf","as":"tester","args":[{"width":60,"depth":66,"height":190},{"kind":"door","width":62,"height":200}],"expect":{"result":{"fits":"tight","gapCm":2,"rotated":false}}},
-    {"call":"server/verdict.server.ts#verdictOfProduct","as":"tester","args":[{"size":{"width":60,"depth":66,"height":190},"packed":{"width":70,"depth":75,"height":200}},{"kind":"door","width":68,"height":205}],"expect":{"result":{"fits":"no","gapCm":-2,"rotated":false}}},
+    {"call":"server/verdict.server.ts#verdictOfProduct","as":"tester","args":[{"size":{"width":60,"depth":66,"height":190},"packed":{"width":70,"depth":75,"height":200}},{"kind":"door","width":68,"height":205}],"expect":{"result":{"fits":"no","gapCm":-2,"rotated":false,"clearance":{"axis":"width","available":68,"needed":70}}}},
     {"call":"server/verdict.server.ts#verdictOfProduct","as":"tester","args":[{"size":{"width":60,"depth":66,"height":190},"packed":{"width":70,"depth":75,"height":200}},{"kind":"niche","width":68}],"expect":{"result":{"fits":"yes","gapCm":8,"rotated":false}}},
-    {"call":"server/verdict.server.ts#verdictOfProduct","as":"tester","args":[{"size":{"width":60,"depth":66,"height":190}},{"kind":"door","width":68,"height":205}],"expect":{"result":{"fits":"yes","gapCm":8,"rotated":false}}}
+    {"call":"server/verdict.server.ts#verdictOfProduct","as":"tester","args":[{"size":{"width":60,"depth":66,"height":190}},{"kind":"door","width":68,"height":205}],"expect":{"result":{"fits":"yes","gapCm":8,"rotated":false,"clearance":{"axis":"width","available":68,"needed":60}}}}
   ]
 }

@@ -43,6 +43,11 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
   const depth = field("Глубина, см", "dims-depth", show(draft?.size.depth), "number")
   const height = field("Высота, см", "dims-height", show(draft?.size.height), "number")
 
+  title.input.style({ enterKey: "next" }).onSubmit(() => width.input.focus())
+  width.input.style({ enterKey: "next" }).onSubmit(() => depth.input.focus())
+  depth.input.style({ enterKey: "next" }).onSubmit(() => height.input.focus())
+  height.input.style({ enterKey: "done" }).onSubmit(() => height.input.blur())
+
   const read = (): Product | null => {
     const size = { width: toCm(width.input.value), depth: toCm(depth.input.value), height: toCm(height.input.value) }
     if (size.width === undefined || size.depth === undefined || size.height === undefined) {
@@ -84,9 +89,11 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
       width.row,
       depth.row,
       height.row,
+    ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }),
+    UIColumn(
       action("Примерить с камерой", "dims-fit", go(onFit), true),
       action("Проверить без камеры", "dims-plan", go(onPlan)),
-    ).style({ flexGrow: 1, paddingHorizontal: 16, paddingVertical: 20, gap: 12 }),
+    ).style({ paddingHorizontal: 16, paddingVertical: 8, gap: 6, flexShrink: 0 }),
   )
     .style(pageStyle())
     .named("dims")

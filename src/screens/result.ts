@@ -3,7 +3,7 @@ import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
 import { plate, divider } from "../shared/plate"
 import { copy, heading } from "./collectionUi"
-import { pageStyle, colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
+import { pageStyle, colors, measureSource, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 
 export const resultScreen = (onAgain: () => void, onHome: () => void) => {
   const product = session.product!
@@ -32,7 +32,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
     }
   })
 
-  const description = result && opening ? describeVerdict(result, opening) : null
+  const description = result && opening ? describeVerdict(result, opening, product) : null
   const headline = description
     ? UIText(description.title).style({ fontSize: 20, fontWeight: 600, color: verdictColor(result.fits) })
     : UIText("Примерка готова").style({ fontSize: 28, fontWeight: 700, color: colors.ink })
@@ -51,22 +51,18 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
     UIScrollable(
       heading(product.title),
       plate(opening ? sizeThrough(product, opening) : product.size, opening, result),
-      UIRow(headline.named("result-title"),
-        ...(result ? [copy(`${Math.abs(result.gapCm)} см`, 27, true).style({ color: verdictColor(result.fits) })] : [])
-      ).style({ flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center" }),
-      UIText(note).style({ fontSize: 17, color: colors.ink }).named("result-note"),
+      headline.named("result-title"),
+      UIText(note).style({ fontSize: 20, fontWeight: 600, color: colors.ink }).named("result-note"),
+      ...(description?.details ? [copy(description.details)] : []),
+      ...(opening && measureSource(opening) ? [copy(measureSource(opening), 14)] : []),
       divider(),
       UIText(`Вещь: ${sizeText(product.size)}`).style({ fontSize: 15, color: colors.muted }),
       ...(opening?.kind === "door" && product.packed ? [copy(`В упаковке: ${sizeText(product.packed)}`, 15)] : []),
       ...(openingText ? [UIText(openingText).style({ fontSize: 15, color: colors.muted })] : []),
       ...(photo ? [UIImage(photo).style({ height: 320, borderRadius: 16 })] : []),
-      UIText("Телефон мерит с погрешностью 1–3 см. Если запас маленький, перемерьте рулеткой.").style({
-        fontSize: 13,
-        color: colors.muted,
-      }),
       saveButton,
       saveStatus,
-      UIRow(ghostButton("Ещё раз", "result-again", onAgain).style({flexGrow:1}),
+      UIRow(ghostButton("Изменить размеры", "result-again", onAgain).style({flexGrow:1}),
         ghostButton("На главную", "result-home", onHome).style({flexGrow:1})).style({gap:8}),
     ).style({ flexGrow: 1, padding: 20, gap: 12 }),
   )

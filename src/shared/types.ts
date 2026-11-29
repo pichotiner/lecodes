@@ -14,9 +14,11 @@ export type Product = {
 
 export type ProductDraft = Omit<Product, "id"> & { confidence: number; foundWhere: string }
 
-export type Opening = { kind: "niche" | "door"; width: number; height?: number; depth?: number }
+export type Opening = { kind: "niche" | "door"; method?: "manual" | "ar"; width: number; height?: number; depth?: number }
 
-export type Verdict = { fits: "yes" | "tight" | "no"; gapCm: number; rotated: boolean; note: string }
+export type Clearance = { axis: keyof Dims; available: number; needed: number }
+
+export type Verdict = { fits: "yes" | "tight" | "no"; gapCm: number; rotated: boolean; note: string; clearance?: Clearance; placement?: Dims }
 
 export type Fitting = {
   id: string

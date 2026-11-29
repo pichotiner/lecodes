@@ -25,8 +25,8 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   }
 
   const turned = result !== null && result.rotated && opening?.kind === "niche"
-  const productWidth = turned ? size.depth : size.width
-  const productDepth = turned ? size.width : size.depth
+  const productWidth = result?.placement?.width ?? (turned ? size.depth : size.width)
+  const productDepth = result?.placement?.depth ?? (turned ? size.width : size.depth)
   const nicheWidth = opening ? opening.width : productWidth
   const nicheDepth = opening?.depth ?? productDepth
 
@@ -50,11 +50,12 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   canvas.font = "14px sans-serif"
   canvas.textAlign = "center"
   canvas.textBaseline = "middle"
-  canvas.fillText(`${productWidth} × ${productDepth} см`, SIZE / 2, top + (productDepth * scale) / 2)
+  canvas.fillText(`Вещь · ${productWidth} × ${productDepth} см`, SIZE / 2, top + (productDepth * scale) / 2)
   if (opening) {
-    const what = opening.kind === "door" ? "проём" : "ниша"
+    const what = opening.kind === "door" ? "Проём" : "Ниша"
+    const depth = opening.depth === undefined ? "" : ` × ${opening.depth}`
     canvas.fillStyle = colors.ink
-    canvas.fillText(`${what} ${nicheWidth} см`, SIZE / 2, HEIGHT - 12)
+    canvas.fillText(`${what} · ${nicheWidth}${depth} см`, SIZE / 2, HEIGHT - 12)
   }
   canvas.update()
 }

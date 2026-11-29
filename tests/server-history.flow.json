@@ -12,7 +12,17 @@
     { "client": "buyer", "tap": "result-save", "expect": { "text": "Примерка сохранена в истории", "notNode": "result-save" } },
     { "restart": "buyer" },
     { "client": "buyer", "tap": "home-history", "expect": { "node": "history-item-0", "notNode": "history-item-1" } },
-    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Запас 10 см" } },
-    { "client": "guest", "tap": "home-history", "expect": { "text": "Сохранённых примерок пока нет" } }
+    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Общий запас 10 см по ширине" } },
+    { "client": "buyer", "expect": { "text": "По введённым размерам" } },
+    { "client": "guest", "tap": "home-history", "expect": { "text": "Сохранённых примерок пока нет" } },
+    { "call": "server/fittings.server.ts#save", "as": "guest", "args": [{
+      "product": { "id": "armchair", "title": "Кресло", "category": "armchair", "size": { "width": 80, "depth": 70, "height": 90 }, "source": "manual" },
+      "opening": { "kind": "niche", "width": 82, "method": "ar" },
+      "verdict": { "gapCm": 2, "fits": "tight", "rotated": false, "note": "" }
+    }], "expect": { "ok": 1 } },
+    { "client": "guest", "tap": "history-home" },
+    { "client": "guest", "tap": "home-history" },
+    { "client": "guest", "tap": "history-item-0", "expect": { "text": "Ширина измерена камерой", "notText": "По введённым размерам" } },
+    { "client": "guest", "expect": { "text": "Ниша 82 − вещь 80 = 2 см" } }
   ]
 }

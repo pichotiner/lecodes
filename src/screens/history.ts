@@ -1,6 +1,7 @@
+import { sizeThrough } from "../logic/fit"
 import { list } from "../../server/fittings.server"
 import type { Fitting } from "../shared/types"
-import { pageStyle, describeVerdict, sizeText } from "../shared/ui"
+import { pageStyle, measureSource, describeVerdict, sizeText } from "../shared/ui"
 import { action, copy, groupStyle, sections } from "./collectionUi"
 import { plate, study } from "../shared/plate"
 
@@ -17,7 +18,7 @@ const dateLabel = (n: number) => {
   const d = new Date(n)
   return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
 }
-const description = (e: Fitting) => e.opening && e.verdict ? describeVerdict(e.verdict, e.opening) : null
+const description = (e: Fitting) => e.opening && e.verdict ? describeVerdict(e.verdict, e.opening, e.product) : null
 export const historyScreen = (open: (e: Fitting) => void, home: () => void) => {
   const rows = UIColumn()
   const status = copy("").named("history-status")
@@ -26,7 +27,7 @@ export const historyScreen = (open: (e: Fitting) => void, home: () => void) => {
   const render = (server: Fitting[]) => {
     const entries = [...server, ...legacy].sort((a, b) => b.createdAt - a.createdAt)
     rows.setContent(entries.map((e, i) => UIButton(UIRow(
-      UIImage(study(e.product.size, e.opening, e.verdict))
+      UIImage(study(e.opening ? sizeThrough(e.product, e.opening) : e.product.size, e.opening, e.verdict))
         .style({ width: 88, height: 64, objectFit: "cover", borderRadius: 6 }),
       UIColumn(
         copy(e.product.title, 17, true),
@@ -66,8 +67,10 @@ export const savedScreen = (e: Fitting, again: () => void, history: () => void) 
   return UIScreen(UIScrollable(
     copy(`Сохранено ${dateLabel(e.createdAt)}`, 14),
     copy(e.product.title, 28, true),
-    e.photoId ? UIImage(e.photoId).named("saved-photo").style({ width: "100%", height: 190, borderRadius: 10, objectFit: "contain" }) : plate(e.product.size,o,e.verdict),
-    UIColumn(copy(result?.title ?? "Без замера", 21, true), copy(result?.note ?? "Сохранены только размеры вещи.")).style(groupStyle()),
+    e.photoId ? UIImage(e.photoId).named("saved-photo").style({ width: "100%", height: 190, borderRadius: 10, objectFit: "contain" }) : plate(o ? sizeThrough(e.product, o) : e.product.size, o, e.verdict),
+    UIColumn(copy(result?.title ?? "Без замера", 21, true), copy(result?.note ?? "Сохранены только размеры вещи."),
+      ...(result?.details ? [copy(result.details)] : []),
+      ...(o && measureSource(o) ? [copy(measureSource(o), 14)] : [])).style(groupStyle()),
     UIColumn(copy("Размеры вещи", 17, true), copy("Ширина × глубина × высота", 14), copy(sizeText(e.product.size), 19, true),
       ...(o?.kind === "door" && e.product.packed ? [copy(`В упаковке: ${sizeText(e.product.packed)}`, 15)] : []),
       ...(e.product.url ? [copy(e.product.url, 14)] : [])).style(groupStyle()),

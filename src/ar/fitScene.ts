@@ -50,7 +50,7 @@ export const openFit = async (handlers: FitHandlers) => {
       if (count === 1) hint.text = "Теперь нажмите на второй край."
     },
     centimeters => {
-      session.opening = { kind: measuringKind, width: centimeters }
+      session.opening = { kind: measuringKind, width: centimeters, method: "ar" }
       const what = measuringKind === "door" ? "Проём" : "Ниша"
       measured.text = `${what}: ${centimeters} см`
       hint.text = "Замер готов. Нажмите «Готово» или замерьте заново."
