@@ -13,12 +13,13 @@ type Extracted = {
   packedHeightCm: number | null
   confidence: number
   foundWhere: string
+  fromTitleOnly: boolean
 }
 
 const MAX_CM = 1000
 const MIN_CM = 0.1
 const MAX_URL_LENGTH = 2000
-const RULES_VERSION = 1
+const RULES_VERSION = 2
 const TRACKING_PARAMS = /^(utm_.*|gclid|yclid|fbclid|ysclid|_openstat|from|asb|asb2|at|sh)$/i
 
 type WebUrl = { hash: string; searchParams: { keys(): Iterable<string>; delete(key: string): void }; toString(): string }
@@ -38,6 +39,7 @@ const RULES = [
   "confidence от 0 до 1: насколько ты уверен в трёх основных размерах.",
   "foundWhere — коротко, где и в каком виде нашёл размеры, например «характеристики: 220×95×85 см».",
   "title — короткое название товара по-русски, без артикула и цены.",
+  "fromTitleOnly = true, если размеры взяты только из названия товара, адреса ссылки или заголовка страницы, а блока характеристик с габаритами не было. Иначе false.",
 ].join("\n")
 
 const READ_SYSTEM = [
@@ -48,7 +50,18 @@ const READ_SYSTEM = [
   "Ничего не придумывай. Для каждого числа напиши, откуда оно: со страницы магазина или с какого сайта из поиска.",
 ].join("\n")
 
+const SEARCH_FIRST_SYSTEM = [
+  "Ты находишь габариты товара по ссылке из интернет-магазина: название, тип, ширину, глубину, высоту, размеры в упаковке, единицы измерения.",
+  "Страницы этого магазина не открываются для чтения, поэтому сразу ищи габариты именно этой модели инструментом search: по названию и артикулу из адреса ссылки. Лучше всего карточка этого же магазина в выдаче, сайт производителя или другой магазин с той же моделью.",
+  "Если не уверен, что нашёл ту же самую модель, не подставляй похожую, так и скажи.",
+  "Ничего не придумывай. Для каждого числа напиши, откуда оно.",
+].join("\n")
+
+const SEARCH_FIRST_SITES = ["lemanapro.ru", "mvideo.ru", "dns-shop.ru"]
+
 const SEARCH_CONFIDENCE_CAP = 0.6
+
+const TITLE_CONFIDENCE_CAP = 0.4
 
 const EXTRACT_SYSTEM = `Ты превращаешь заметки о товаре в точные данные.\n${RULES}`
 
@@ -128,7 +141,10 @@ function toDraft(data: Extracted, source: "link" | "photo", url?: string): Produ
   const size = toDims(data.widthCm, data.depthCm, data.heightCm)
   if (!data.found || !size) return undefined
   const packed = toDims(data.packedWidthCm, data.packedDepthCm, data.packedHeightCm)
-  const confidence = Number.isFinite(data.confidence) ? Math.min(1, Math.max(0, data.confidence)) : 0
+  const reported = Number.isFinite(data.confidence) ? Math.min(1, Math.max(0, data.confidence)) : 0
+  const titleOnly = data.fromTitleOnly === true
+  const confidence = titleOnly ? Math.min(reported, TITLE_CONFIDENCE_CAP) : reported
+  const where = data.foundWhere.trim()
   return {
     title: data.title.trim().slice(0, 120) || "Товар",
     category: data.category,
@@ -137,8 +153,13 @@ function toDraft(data: Extracted, source: "link" | "photo", url?: string): Produ
     source,
     ...(url ? { url } : {}),
     confidence,
-    foundWhere: data.foundWhere.trim().slice(0, 200),
+    foundWhere: (titleOnly ? `по названию товара, без характеристик: ${where}` : where).slice(0, 200),
   }
+}
+
+function searchFirst(link: string): boolean {
+  const site = siteOf(link)
+  return site !== undefined && SEARCH_FIRST_SITES.some(known => site === known || site.endsWith(`.${known}`))
 }
 
 export async function fromLink(link: string): Promise<ProductDraft> {
@@ -146,11 +167,13 @@ export async function fromLink(link: string): Promise<ProductDraft> {
   const cached = await db.cachedProduct.where({ url }).first()
   if (cached?.rulesVersion === RULES_VERSION) return cached.draft
 
+  const skipPage = searchFirst(url)
+  const search = ai.webSearch({ maxUses: 3 })
   const page = await withAi(() =>
     ai.send({
-      system: READ_SYSTEM,
+      system: skipPage ? SEARCH_FIRST_SYSTEM : READ_SYSTEM,
       text: `Найди габариты этого товара.\n\n${url}`,
-      tools: { page: ai.webFetch({ maxUses: 2 }), search: ai.webSearch({ maxUses: 3 }) },
+      tools: skipPage ? { search } : { page: ai.webFetch({ maxUses: 2 }), search },
       maxTokens: 1500,
     }),
   )
