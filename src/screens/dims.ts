@@ -143,7 +143,7 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
     ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }),
     UIColumn(
       action("Проверить без камеры", "dims-plan", go(onPlan), true),
-      action("Примерить с камерой", "dims-fit", go(onFit)),
+      action("Примерить с камерой (экспериментально)", "dims-fit", go(onFit)),
     ).style({ paddingHorizontal: 16, paddingVertical: 8, gap: 6, flexShrink: 0 }),
   )
     .style(pageStyle())
