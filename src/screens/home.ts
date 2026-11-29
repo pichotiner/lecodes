@@ -41,7 +41,7 @@ export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, o
     ).style({ alignItems: "center", gap: 14, backgroundColor: colors.card, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: colors.line }),
     UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Дальше выберете нишу или дверной проём.", 13))
       .style({ gap: 6 }),
-    action("Ссылка или фото", "home-add", onAdd),
+    action("Найти размеры по ссылке или фото", "home-add", onAdd),
     UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),
       ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 9 }),
   ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle()).named("home")
