@@ -1,7 +1,8 @@
 import { fitProduct, sizeThrough } from "../logic/fit"
+import { backHeading } from "../screens/collectionUi"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
-import { colors, pageStyle, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
+import { colors, pageStyle, describeVerdict, primaryButton, sizeText, verdictColor } from "../shared/ui"
 import { createPlanCanvas, drawPlan } from "./planCanvas"
 
 const EMPTY_TEXT = "Введите ширину, и я скажу, влезет ли."
@@ -13,7 +14,7 @@ const numberInput = (placeholder: string, name: string, onChange: () => void) =>
     backgroundColor: colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.control,
     paddingVertical: 12,
     paddingHorizontal: 14,
     fontSize: 17,
@@ -28,14 +29,19 @@ const toNumber = (text: string) => {
   return Number.isFinite(value) && value > 0 ? value : undefined
 }
 
-export const planScreen = (onDone: () => void) => {
+export const newPlanDraft = () => ({
+  kind: "niche" as Opening["kind"],
+  niche: { width: "", depth: "", height: "" },
+  door: { width: "", depth: "", height: "" },
+})
+
+export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () => void, back: () => void) => {
   const product = session.product!
-  let kind: Opening["kind"] = "niche"
   const canvas = createPlanCanvas()
 
   const verdictText = UIText(EMPTY_TEXT).style({ fontSize: 20, fontWeight: 700, color: colors.ink }).named("plan-verdict")
   const noteText = UIText("").style({ fontSize: 15, color: colors.muted }).named("plan-note")
-  const kindLabel = UIText("Куда ставим: ниша").style({ fontSize: 15, color: colors.muted }).named("plan-kind")
+  const productLabel = UIText("").style({ fontSize: 15, color: colors.muted }).named("plan-kind")
 
   const showEmpty = () => {
     session.opening = null
@@ -47,16 +53,17 @@ export const planScreen = (onDone: () => void) => {
   }
 
   const recalc = () => {
+    draft[draft.kind] = { width: widthInput.value, depth: depthInput.value, height: heightInput.value }
     const width = toNumber(widthInput.value)
     if (width === undefined) {
       showEmpty()
       return
     }
     const opening: Opening = {
-      kind,
+      kind: draft.kind,
       method: "manual",
       width,
-      depth: kind === "niche" ? toNumber(depthInput.value) : undefined,
+      depth: draft.kind === "niche" ? toNumber(depthInput.value) : undefined,
       height: toNumber(heightInput.value),
     }
     const result = fitProduct(product, opening)
@@ -75,10 +82,39 @@ export const planScreen = (onDone: () => void) => {
 
   heightInput.style({ enterKey: "done" }).onSubmit(() => heightInput.blur())
 
-  const switchKind = () => {
-    kind = kind === "niche" ? "door" : "niche"
-    kindLabel.text = kind === "niche" ? "Куда ставим: ниша" : "Проверяем: дверной проём"
-    if (kind === "door" && product.packed) kindLabel.text += ` · в упаковке ${sizeText(product.packed)}`
+  const column = (label: string, input: UIInput) =>
+    UIColumn(UIText(label).style({ fontSize: 13, color: colors.muted }), input).style({ flexBasis: 0, flexGrow: 1, gap: 4 })
+  const depthField = column("Глубина, см", depthInput)
+  const segment = (label: string, option: Opening["kind"]) => {
+    const text = UIText(label).style({ fontSize: 15, fontWeight: 600 })
+    const button = UIButton(text).named(`plan-${option}`).onClick(() => {
+      if (draft.kind === option) return
+      widthInput.blur()
+      depthInput.blur()
+      heightInput.blur()
+      draft.kind = option
+      displayKind()
+    })
+    button.style({ flexGrow: 1, flexBasis: 0, minHeight: 44, borderRadius: 20 })
+    return { button, paint: () => {
+      button.style({ backgroundColor: draft.kind === option ? colors.primary : colors.card })
+      text.style({ color: draft.kind === option ? colors.bg : colors.muted })
+    } }
+  }
+  const niche = segment("Ниша", "niche")
+  const door = segment("Дверной проём", "door")
+
+  const displayKind = () => {
+    const values = draft[draft.kind]
+    widthInput.value = values.width
+    depthInput.value = values.depth
+    heightInput.value = values.height
+    depthField.style({ display: draft.kind === "niche" ? "flex" : "none" })
+    niche.paint()
+    door.paint()
+    productLabel.text = draft.kind === "door" && product.packed
+      ? `${product.title} · в упаковке ${sizeText(product.packed)}`
+      : `${product.title} · ${sizeText(product.size)}`
     recalc()
   }
 
@@ -90,25 +126,18 @@ export const planScreen = (onDone: () => void) => {
     onDone()
   }
 
-  drawPlan(canvas, product.size, null, null)
-
+  displayKind()
   return UIScreen(
     UIScrollable(
-      UIText("Схема сверху").style({ fontSize: 26, fontWeight: 700, color: colors.ink }),
-      UIText(`${product.title} · ${sizeText(product.size)}`).style({ fontSize: 15, color: colors.muted }),
-      UIRow(kindLabel, ghostButton("Сменить", "plan-switch", switchKind)).style({
-        alignItems: "center",
-        justifyContent: "space-between",
-      }),
-      UIRow(...[["Ширина", widthInput], ["Глубина", depthInput], ["Высота", heightInput]].map(([label, input]) =>
-        UIColumn(UIText(`${label}, см`).style({ fontSize: 13, color: colors.muted }), input as UIInput)
-          .style({ flexBasis: 0, flexGrow: 1, gap: 4 }))).style({ gap: 8 }),
+      backHeading("Схема сверху", "plan-back", back),
+      productLabel,
+      UIRow(niche.button, door.button).style({ gap: 4, padding: 3, backgroundColor: colors.card, borderRadius: 23 }),
+      UIRow(column("Ширина, см", widthInput), depthField, column("Высота, см", heightInput)).style({ gap: 8 }),
+      primaryButton("К результату", "plan-done", done),
       verdictText,
       noteText,
       UIImage(canvas).style({ width: "100%", aspectRatio: 320 / 170, objectFit: "contain", borderRadius: 10 }),
     ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 20, paddingVertical: 12, gap: 10 }),
-    UIColumn(primaryButton("К результату", "plan-done", done))
-      .style({ paddingHorizontal: 20, paddingVertical: 8, flexShrink: 0 }),
   )
     .style(pageStyle())
     .named("plan")

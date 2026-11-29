@@ -1,9 +1,10 @@
 import { sizeThrough } from "../logic/fit"
+import { sizeComparison } from "./sizeComparison"
 import { list } from "../../server/fittings.server"
 import type { Fitting } from "../shared/types"
-import { pageStyle, measureSource, describeVerdict, sizeText } from "../shared/ui"
+import { colors, pageStyle, measureSource, describeVerdict, verdictColor, sizeText } from "../shared/ui"
 import { action, copy, groupStyle, sections } from "./collectionUi"
-import { plate, study } from "../shared/plate"
+import { study } from "../shared/plate"
 
 const localEntries = (key: string): Fitting[] => {
   try {
@@ -26,16 +27,23 @@ export const historyScreen = (open: (e: Fitting) => void, home: () => void) => {
   let request = 0
   const render = (server: Fitting[]) => {
     const entries = [...server, ...legacy].sort((a, b) => b.createdAt - a.createdAt)
-    rows.setContent(entries.map((e, i) => UIButton(UIRow(
-      UIImage(study(e.opening ? sizeThrough(e.product, e.opening) : e.product.size, e.opening, e.verdict))
-        .style({ width: 88, height: 64, objectFit: "cover", borderRadius: 6 }),
-      UIColumn(
-        copy(e.product.title, 17, true),
-        copy(description(e)?.title ?? "Без замера", 15),
-        copy(dateLabel(e.createdAt), 13),
-      ).style({ flexShrink: 1, gap: 3 }),
-    ).style({ width: "100%", alignItems: "center", gap: 12 }))
-      .style(groupStyle()).named(`history-item-${i}`).onClick(() => open(e))))
+    rows.setContent(entries.map((e, i) => {
+      const summary = description(e)
+      const kind = e.opening?.kind === "door" ? "Дверь" : "Ниша"
+      return UIButton(UIRow(
+        UIImage(study(e.opening ? sizeThrough(e.product, e.opening) : e.product.size, e.opening, e.verdict))
+          .style({ width: 88, height: 64, objectFit: "cover", borderRadius: 6 }),
+        UIColumn(
+          copy(e.product.title, 17, true),
+          copy(summary ? `${kind} · ${summary.title}` : e.opening ? kind : "Без замера", 15, true)
+            .style({ color: e.verdict ? verdictColor(e.verdict.fits) : colors.muted }),
+          ...(summary ? [copy(summary.note, 14)] : []),
+          copy(dateLabel(e.createdAt), 13),
+        ).style({ flexGrow: 1, flexBasis: 0, gap: 3 }),
+        copy("›", 22),
+      ).style({ width: "100%", alignItems: "center", gap: 12 }))
+        .style(groupStyle()).named(`history-item-${i}`).onClick(() => open(e))
+    }))
     return entries.length
   }
   const load = async () => {
@@ -67,16 +75,16 @@ export const savedScreen = (e: Fitting, again: () => void, history: () => void) 
   return UIScreen(UIScrollable(
     copy(`Сохранено ${dateLabel(e.createdAt)}`, 14),
     copy(e.product.title, 28, true),
-    e.photoId ? UIImage(e.photoId).named("saved-photo").style({ width: "100%", height: 190, borderRadius: 10, objectFit: "contain" }) : plate(o ? sizeThrough(e.product, o) : e.product.size, o, e.verdict),
-    UIColumn(copy(result?.title ?? "Без замера", 21, true), copy(result?.note ?? "Сохранены только размеры вещи."),
+    UIColumn(copy(result?.title ?? (o ? "Замер сохранён" : "Без замера"), 21, true)
+      .style({ color: e.verdict ? verdictColor(e.verdict.fits) : colors.muted }),
+      ...(result ? [copy(result.note, 17, true)] : o ? [] : [copy("Сохранены только размеры вещи.")]),
       ...(result?.details ? [copy(result.details)] : []),
       ...(o && measureSource(o) ? [copy(measureSource(o), 14)] : [])).style(groupStyle()),
+    ...(e.photoId ? [UIImage(e.photoId).named("saved-photo").style({ width: "100%", height: 190, borderRadius: 10, objectFit: "contain" })] : []),
+    ...(o ? [sizeComparison(e.product, o, e.verdict)] : []),
     UIColumn(copy("Размеры вещи", 17, true), copy("Ширина × глубина × высота", 14), copy(sizeText(e.product.size), 19, true),
       ...(o?.kind === "door" && e.product.packed ? [copy(`В упаковке: ${sizeText(e.product.packed)}`, 15)] : []),
       ...(e.product.url ? [copy(e.product.url, 14)] : [])).style(groupStyle()),
-    ...(o ? [UIColumn(copy(o.kind === "door" ? "Дверной проём" : "Ниша", 17, true), copy([
-      `Ширина ${o.width} см`, o.depth !== undefined && `глубина ${o.depth} см`, o.height !== undefined && `высота ${o.height} см`,
-    ].filter(Boolean).join(" · "))).style(groupStyle())] : []),
     action("Примерить снова", "saved-again", again, true),
     action("К истории", "saved-history", history),
   ).style({ flexGrow: 1, padding: 16, gap: 12 })).style(pageStyle()).named("saved")

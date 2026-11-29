@@ -1,12 +1,12 @@
 import { colors, pageStyle } from "../shared/ui"
-import { action, copy, groupStyle, heading } from "./collectionUi"
+import { action, copy, groupStyle, backHeading } from "./collectionUi"
 import { fromLink, fromPhoto } from "../../server/dims.server"
 import type { ProductDraft } from "../shared/types"
 
 type Source = { url: string; image?: never } | { image: File; url?: never }
 export type InputSource = Source & { suggested?: ProductDraft }
 
-export const addScreen = (next: (source?: InputSource) => void) => {
+export const addScreen = (next: (source?: InputSource) => void, back: () => void) => {
   let request = 0
   let pending = false
   let fallback: InputSource | undefined
@@ -38,11 +38,17 @@ export const addScreen = (next: (source?: InputSource) => void) => {
     } finally { if (ticket === request) pending = false }
   }
   const link = UIInput({ type: "text", placeholder: "https://", padding: 12, borderRadius: 10,
-    borderWidth: 1, borderColor: colors.line, color: colors.ink, backgroundColor: colors.bg }).named("add-url")
+    borderWidth: 1, borderColor: colors.control, color: colors.ink, backgroundColor: colors.bg }).named("add-url")
   const linkHelp = "Найдём размеры по ссылке. На следующем шаге их можно проверить и исправить."
   const hint = copy(linkHelp, 14)
   const currentUrl = () => link.value.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
   link.onChange(() => {
+    const url = currentUrl()
+    linkButton.style({ opacity: url ? 1 : .55 })
+    if (url) {
+      hint.text = linkHelp
+      hint.style({ color: colors.muted })
+    }
     if (fallback) {
       ++request
       pending = false
@@ -69,9 +75,10 @@ export const addScreen = (next: (source?: InputSource) => void) => {
       if (image && ticket === request) await proceed({ image })
     } catch { toast("Не удалось открыть фото. Можно ввести размеры вручную.") }
   }
+  const linkButton = action("Найти размеры по ссылке", "add-link", useLink, true).style({ opacity: .55 })
   return UIScreen(UIScrollable(
-    heading("Что примеряем?"),
-    UIColumn(copy("Ссылка на товар", 17, true), link, hint, action("Продолжить по ссылке", "add-link", useLink, true)).style(groupStyle()),
+    backHeading("Что примеряем?", "add-back", back),
+    UIColumn(copy("Ссылка на товар", 17, true), link, hint, linkButton).style(groupStyle()),
     UIColumn(copy("Фото или скриншот", 17, true), copy("Выберите изображение, на котором видны характеристики товара.", 14),
       action("Выбрать изображение", "add-photo", attach)).style(groupStyle()),
     status,

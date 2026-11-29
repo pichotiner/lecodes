@@ -3,7 +3,7 @@ import type { Product, Opening, Verdict } from "./types"
 
 const light = {
   scheme: "light" as const,
-  bg: "#FFFFFF", card: "#F7F9FA", ink: "#0F1419", muted: "#536471", line: "#CFD9DE",
+  bg: "#FFFFFF", card: "#F7F9FA", ink: "#0F1419", muted: "#536471", line: "#CFD9DE", control: "#7F8F99",
   accent: "#1D9BF0", accentText: "#087ABC", primary: "#0F1419",
   good: "#147347", mid: "#855800", bad: "#AA2941",
   grid: "#AAB8C2", outline: "#596670", guide: "#8396A3", opening: "#DFE7EC",
@@ -11,7 +11,7 @@ const light = {
 
 const dark = {
   scheme: "dark" as const,
-  bg: "#000000", card: "#101214", ink: "#E7E9EA", muted: "#9A9FA4", line: "#2F3336",
+  bg: "#000000", card: "#101214", ink: "#E7E9EA", muted: "#9A9FA4", line: "#2F3336", control: "#66737D",
   accent: "#1D9BF0", accentText: "#1D9BF0", primary: "#1D9BF0",
   good: "#52D8A0", mid: "#FFCA65", bad: "#FF869F",
   grid: "#303337", outline: "#DCE0E3", guide: "#728895", opening: "#24272A",
@@ -41,7 +41,7 @@ export const ghostButton = (text: string, name: string, onClick: () => void) =>
     .style({
       backgroundColor: colors.bg,
       borderWidth: 1,
-      borderColor: colors.line,
+      borderColor: colors.control,
       borderRadius: 24,
       paddingVertical: 12,
       paddingHorizontal: 16,

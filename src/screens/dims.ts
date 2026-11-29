@@ -1,6 +1,6 @@
 import type { Product } from "../shared/types"
 import { colors, pageStyle } from "../shared/ui"
-import { action, heading } from "./collectionUi"
+import { action, backHeading } from "./collectionUi"
 import { divider } from "../shared/plate"
 import type { InputSource } from "./add"
 
@@ -10,7 +10,7 @@ const field = (label: string, name: string, value: string, type: "text" | "numbe
     backgroundColor: colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.control,
     paddingVertical: 12,
     paddingHorizontal: 14,
     fontSize: 17,
@@ -21,7 +21,7 @@ const field = (label: string, name: string, value: string, type: "text" | "numbe
   const setError = (message: string) => {
     error.text = message
     error.style({ display: message ? "flex" : "none" })
-    input.style({ borderColor: message ? colors.bad : colors.line })
+    input.style({ borderColor: message ? colors.bad : colors.control })
   }
   input.onChange(() => setError(""))
   const row = UIColumn(UIText(label).style({ fontSize: 13, color: colors.muted }), input, error).style({ gap: 4 })
@@ -36,7 +36,7 @@ const toCm = (text: string) => {
 
 const show = (value: number | undefined) => (value === undefined ? "" : String(value))
 
-export const dimsScreen = (product: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, source?: InputSource) => {
+export const dimsScreen = (product: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, back: () => void, source?: InputSource) => {
   const draft = source?.suggested ?? product
   const title = field("Название", "dims-title", draft?.title ?? "", "text")
   const width = field("Ширина, см", "dims-width", show(draft?.size.width), "number")
@@ -76,7 +76,7 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
 
   return UIScreen(
     UIScrollable(
-      heading("Размеры вещи"),
+      backHeading("Размеры вещи", "dims-back", back),
       divider(),
       ...(source?.image ? [UIImage(source.image).style({ width: "100%", height: 150, objectFit: "contain" })] : []),
       ...(source?.url ? [UIText(draft?.url ?? source.url).style({ fontSize: 14, color: colors.muted })] : []),
@@ -84,7 +84,7 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
         UIText(source.suggested.foundWhere || "Источник указан в карточке товара").style({ fontSize: 14, color: colors.muted }).named("dims-origin"),
         UIText(`Уверенность ИИ: ${Math.round(source.suggested.confidence * 100)}%`).style({ fontSize: 14, color: colors.muted }).named("dims-confidence"),
       ] : []),
-      UIText(draft ? "Сверьте габариты со своей вещью и поправьте, если нужно." : "Введите габариты из карточки товара или измерьте вещь рулеткой.").style({ fontSize: 15, color: colors.muted }),
+      UIText("Укажите размеры в сантиметрах. Перед примеркой сверьте их с карточкой товара или рулеткой.").style({ fontSize: 15, color: colors.muted }),
       title.row,
       width.row,
       depth.row,

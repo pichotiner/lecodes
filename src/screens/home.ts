@@ -38,7 +38,7 @@ export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, o
       UIColumn(copy("Пример замера", 13), copy("6 см", 31, true).style({ color: colors.accentText }), copy("запас по ширине", 14, true),
         copy("Вещь 120 · ниша 126", 12)).style({ gap: 2, flexShrink: 1 }),
     ).style({ alignItems: "center", gap: 14, backgroundColor: colors.card, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: colors.line }),
-    UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Можно без камеры — по замерам рулеткой.", 13))
+    UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Дальше выберете нишу или дверной проём.", 13))
       .style({ gap: 6 }),
     action("Ссылка или фото", "home-add", onAdd),
     UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),

@@ -5,6 +5,9 @@ export const action = (s: string, name: string, go: () => void, primary = false)
   primary ? primaryButton(s,name,go) : ghostButton(s,name,go)
 export const groupStyle = () => ({ backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.line, paddingVertical: 14, gap: 9 })
 export const heading = (s: string) => copy(s, 28, true).style({ letterSpacing: -.7 })
+export const backHeading = (title: string, name: string, back: () => void) =>
+  UIRow(heading(title).style({ flexShrink: 1 }), ghostButton("Назад", name, back))
+    .style({ justifyContent: "space-between", alignItems: "center", gap: 8 })
 export const sections = (history: boolean, switchPage: () => void) => {
   const tab = (label: string, active: boolean) => {
     const content = UIColumn(copy(label, 15, active),

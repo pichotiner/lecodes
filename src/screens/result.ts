@@ -1,11 +1,11 @@
-import { sizeThrough } from "../logic/fit"
+import { sizeComparison } from "./sizeComparison"
 import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
-import { plate, divider } from "../shared/plate"
+import { divider } from "../shared/plate"
 import { copy, heading } from "./collectionUi"
 import { pageStyle, colors, measureSource, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 
-export const resultScreen = (onAgain: () => void, onHome: () => void) => {
+export const resultScreen = (onAgain: () => void, onHome: () => void, editOpening?: () => void) => {
   const product = session.product!
   const result = session.verdict
   const opening = session.opening
@@ -39,30 +39,20 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
   const note = description
     ? description.note
     : "Замера не было. Вернитесь и замерьте нишу или дверь, чтобы узнать точный запас."
-  const openingText = opening
-    ? `${opening.kind === "door" ? "Проём" : "Ниша"}: ` + [
-      `ширина ${opening.width} см`,
-      opening.kind === "niche" && opening.depth !== undefined && `глубина ${opening.depth} см`,
-      opening.height !== undefined && `высота ${opening.height} см`,
-    ].filter(Boolean).join(", ")
-    : ""
-
   return UIScreen(
     UIScrollable(
       heading(product.title),
-      plate(opening ? sizeThrough(product, opening) : product.size, opening, result),
       headline.named("result-title"),
       UIText(note).style({ fontSize: 20, fontWeight: 600, color: colors.ink }).named("result-note"),
       ...(description?.details ? [copy(description.details)] : []),
       ...(opening && measureSource(opening) ? [copy(measureSource(opening), 14)] : []),
       divider(),
-      UIText(`Вещь: ${sizeText(product.size)}`).style({ fontSize: 15, color: colors.muted }),
-      ...(opening?.kind === "door" && product.packed ? [copy(`В упаковке: ${sizeText(product.packed)}`, 15)] : []),
-      ...(openingText ? [UIText(openingText).style({ fontSize: 15, color: colors.muted })] : []),
-      ...(photo ? [UIImage(photo).style({ height: 320, borderRadius: 16 })] : []),
+      ...(photo ? [UIImage(photo).style({ width: "100%", height: 190, objectFit: "contain", borderRadius: 12 })] : []),
+      ...(opening && result ? [sizeComparison(product, opening, result)] : [copy(`Вещь: ${sizeText(product.size)}`)]),
       saveButton,
       saveStatus,
-      UIRow(ghostButton("Изменить размеры", "result-again", onAgain).style({flexGrow:1}),
+      ...(editOpening && opening ? [ghostButton(opening.kind === "door" ? "Исправить замер двери" : "Исправить замер ниши", "result-edit-opening", editOpening)] : []),
+      UIRow(ghostButton("Размеры вещи", "result-again", onAgain).style({flexGrow:1}),
         ghostButton("На главную", "result-home", onHome).style({flexGrow:1})).style({gap:8}),
     ).style({ flexGrow: 1, padding: 20, gap: 12 }),
   )
