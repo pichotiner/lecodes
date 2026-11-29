@@ -19,18 +19,22 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
 
   const photo = session.photo
   const saveStatus = copy("", 15).named("result-save-status").style({ display: "none" })
-  let requestId = newRequestId()
+  const attempts = new Map<string, { requestId: string; saved: boolean }>()
+  const saveKey = () => JSON.stringify([opening?.depth, opening?.height])
+  const wasSaved = () => attempts.get(saveKey())?.saved === true
   let saving = false
-  let saved = false
   const showSaveButton = (valid: boolean) => {
     saveButton.style({
-      display: saving || saved ? "none" : "flex",
+      display: saving || (valid && wasSaved()) ? "none" : "flex",
       opacity: valid ? 1 : .55,
       pointerEvents: valid ? "all" : "none",
     })
   }
   const saveButton = primaryButton("Сохранить в историю", "result-save", async () => {
-    if (saving || saved || !updateOpening()) return
+    if (saving || !updateOpening() || wasSaved()) return
+    const key = saveKey()
+    const attempt = attempts.get(key) ?? { requestId: newRequestId(), saved: false }
+    attempts.set(key, attempt)
     saving = true
     for (const field of [depth, height]) {
       field?.input.blur()
@@ -40,10 +44,10 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
     saveStatus.text = "Сохраняем примерку…"
     saveStatus.style({ display: "flex" })
     try {
-      const fitting = { requestId, product, opening, verdict: result }
+      const fitting = { requestId: attempt.requestId, product, opening, verdict: result }
       if (photo) await save(fitting, photo)
       else await save(fitting)
-      saved = true
+      attempt.saved = true
       saveStatus.text = "Примерка сохранена в истории"
     } catch {
       saveStatus.text = "Не удалось сохранить примерку. Проверьте соединение и попробуйте ещё раз."
@@ -59,6 +63,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
   const note = UIText("").style({ fontSize: 20, fontWeight: 600, color: colors.ink }).named("result-note")
   const details = copy("")
   const comparison = UIColumn()
+  const invalid = copy("Проверьте размеры замера", 20, true).named("result-invalid").style({ display: "none" })
   const render = () => {
     const description = result && opening ? describeVerdict(result, opening, product) : null
     headline.text = description?.title ?? "Примерка готова"
@@ -74,18 +79,29 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
     const depthCm = depth?.read(true)
     const heightCm = height.read(true)
     const valid = depthCm !== null && heightCm !== null
-    if (valid && (opening.depth !== depthCm || opening.height !== heightCm)) {
+    if (!valid) {
+      invalid.style({ display: "flex" })
+      for (const node of [headline, note, details, comparison, saveStatus]) node.style({ display: "none" })
+      showSaveButton(false)
+      return false
+    }
+    const changed = opening.depth !== depthCm || opening.height !== heightCm
+    const wasInvalid = invalid.style.display === "flex"
+    if (changed) {
       opening = { ...arOpening, depth: depthCm, height: heightCm }
       result = fitProduct(product, opening)
       session.opening = opening
       session.verdict = result
-      requestId = newRequestId()
-      saved = false
-      saveStatus.style({ display: "none" })
+    }
+    if (changed || wasInvalid) {
+      invalid.style({ display: "none" })
+      for (const node of [headline, note, comparison]) node.style({ display: "flex" })
+      saveStatus.text = wasSaved() ? "Примерка сохранена в истории" : ""
+      saveStatus.style({ display: wasSaved() ? "flex" : "none" })
       render()
     }
-    showSaveButton(valid)
-    return valid
+    showSaveButton(true)
+    return true
   }
   depth?.input.onChange(updateOpening).style({ enterKey: "next" }).onSubmit(() => height.input.focus())
   height?.input.onChange(updateOpening).style({ enterKey: "done" }).onSubmit(() => height.input.blur())
@@ -94,7 +110,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
   return UIScreen(
     UIScrollable(
       heading(product.title),
-      headline, note, details,
+      headline, note, details, invalid,
       ...(opening && measureSource(opening) ? [copy(measureSource(opening), 14)] : []),
       ...(arOpening ? [UIColumn(
         copy("Дополните замер", 17, true),
