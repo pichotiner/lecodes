@@ -20,12 +20,18 @@ const row = (p: Product, onPick: (p: Product) => void) =>
     UIColumn(copy(p.title, 15, true), copy(sizeText(p.size), 14)).style({ flexGrow: 1, gap: 2 }),
     copy("›", 20),
   ).style({ width: "100%", alignItems: "center", gap: 12 }))
-    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.line,
+    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: "#00000000", borderTopWidth: 1, borderColor: colors.line,
       borderRadius: 0, $pressed: { backgroundColor: colors.card } }).named(p.id).onClick(() => onPick(p))
 
 export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void, onTheme: () => void) =>
   UIScreen(UIScrollable(
-    heading("Влезет?"),
+    UIRow(
+      heading("Влезет?").style({ flexShrink: 1 }),
+      UIButton(copy(colors.scheme === "light" ? "Тёмная тема" : "Светлая тема", 14, true))
+        .named("home-theme").onClick(onTheme)
+        .style({ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.card,
+          borderWidth: 1, borderColor: colors.line, $pressed: { opacity: .75 } }),
+    ).style({ justifyContent: "space-between", alignItems: "center", gap: 8 }),
     sections(false,onHistory),
     copy("Поместится в нишу? Пройдёт в дверь?"),
     UIRow(
@@ -38,8 +44,4 @@ export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, o
     action("Ссылка или фото", "home-add", onAdd),
     UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),
       ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 9 }),
-    UIButton(copy(colors.scheme === "light" ? "Тёмная тема" : "Светлая тема", 14, true))
-      .named("home-theme").onClick(onTheme)
-      .style({ alignSelf: "flex-start", minHeight: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: colors.card,
-        borderWidth: 1, borderColor: colors.line, $pressed: { opacity: .75 } }),
   ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle()).named("home")

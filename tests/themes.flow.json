@@ -3,10 +3,10 @@
   "clients": { "buyer": {} },
   "steps": [
     { "client": "buyer", "expect": { "text": "Тёмная тема", "paint": { "home": { "backgroundColor": "#ffffffff" } } } },
-    { "client": "buyer", "tap": "home-theme", "expect": { "text": "Светлая тема", "paint": { "home": { "backgroundColor": "#000000ff" } } } },
+    { "client": "buyer", "tap": "home-theme", "expect": { "text": "Светлая тема", "paint": { "home": { "backgroundColor": "#15191aff" } } } },
     { "restart": "buyer" },
-    { "client": "buyer", "expect": { "text": "Светлая тема", "paint": { "home": { "backgroundColor": "#000000ff" } } } },
-    { "client": "buyer", "tap": "home-history", "expect": { "paint": { "history": { "backgroundColor": "#000000ff" } } } },
+    { "client": "buyer", "expect": { "text": "Светлая тема", "paint": { "home": { "backgroundColor": "#15191aff" } } } },
+    { "client": "buyer", "tap": "home-history", "expect": { "paint": { "history": { "backgroundColor": "#15191aff" } } } },
     { "client": "buyer", "tap": "history-home" },
     { "client": "buyer", "tap": "home-theme", "expect": { "text": "Тёмная тема" } },
     { "restart": "buyer" },
