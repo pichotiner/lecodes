@@ -12,7 +12,7 @@
     { "client": "buyer", "tap": "result-save", "expect": { "text": "Примерка сохранена в истории", "notNode": "result-save" } },
     { "restart": "buyer" },
     { "client": "buyer", "tap": "home-history", "expect": { "node": "history-item-0", "notNode": "history-item-1" } },
-    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Общий запас 10 см по ширине" } },
+    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Минимальный запас 10 см по ширине" } },
     { "client": "buyer", "expect": { "text": "По введённым размерам" } },
     { "client": "guest", "tap": "home-history", "expect": { "text": "Сохранённых примерок пока нет" } },
     { "call": "server/fittings.server.ts#save", "as": "guest", "args": [{

@@ -20,7 +20,7 @@
     { "wait": 500 },
     { "type": "plan-width", "text": "126" },
     { "type": "plan-depth", "text": "52" },
-    { "type": "plan-height", "text": "91", "expect": { "text": "Общий запас 6 см по ширине" }, "screenshot": "plan.png" },
+    { "type": "plan-height", "text": "91", "expect": { "text": "Минимальный запас 6 см по ширине" }, "screenshot": "plan.png" },
     { "tap": "plan-kind" },
     { "frames": 24, "screenshot": "plan-overview.png" },
     { "tap": "plan-done", "expect": { "screen": "result" } },
@@ -32,7 +32,7 @@
     { "wait": 500 },
     { "tap": "home-history", "expect": { "screen": "history", "text": "Ореховый комод" } },
     { "wait": 500, "screenshot": "history.png" },
-    { "tap": "history-item-0", "expect": { "screen": "saved", "text": "Общий запас 6 см по ширине" } },
+    { "tap": "history-item-0", "expect": { "screen": "saved", "text": "Минимальный запас 6 см по ширине" } },
     { "wait": 500, "screenshot": "saved.png" },
     { "tap": "saved-again", "expect": { "screen": "dims", "value": { "target": "dims-width", "equals": "120" } } }
   ]
