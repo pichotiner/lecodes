@@ -61,7 +61,7 @@ const SEARCH_FIRST_SITES = ["lemanapro.ru", "mvideo.ru", "dns-shop.ru"]
 
 const FAILED_LINK_TTL_MS = 10 * 60 * 1000
 
-const REMEMBERED_FAILURES = [422, 502]
+const REMEMBERED_FAILURES = [422]
 
 const RECOGNITIONS_PER_MINUTE = 4
 

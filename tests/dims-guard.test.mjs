@@ -106,6 +106,13 @@ test("an unavailable AI is not remembered: the next tap asks again", async ({ mo
   assert.equal(send.mock.callCount(), 2)
 })
 
+test("a reply the AI could not parse is not remembered: the next tap asks again", async ({ mock }) => {
+  const { send } = setup(mock, async () => { throw new AiError("incomplete", "cut off") })
+  await assert.rejects(fromLink("https://shop.example/dresser"), status(502))
+  await assert.rejects(fromLink("https://shop.example/dresser"), status(502))
+  assert.equal(send.mock.callCount(), 2)
+})
+
 test("one device gets 4 recognitions a minute, links and pictures together", async ({ mock }) => {
   const { send, later } = setup(mock, unavailable)
   const photo = { type: "image/png" }
