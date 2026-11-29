@@ -1,7 +1,7 @@
 {
   "name": "collection",
   "steps": [
-    { "screenshot": "home.png" },
+    { "expect": { "text": "Найти размеры по ссылке или фото" }, "screenshot": "home.png" },
     { "tap": "home-add", "expect": { "screen": "add" } },
     { "wait": 500, "screenshot": "add.png" },
     { "tap": "add-link", "expect": { "text": "Вставьте полную ссылку" } },
