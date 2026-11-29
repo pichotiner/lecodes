@@ -1,0 +1,15 @@
+{
+  "name": "ai-guard",
+  "steps": [
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/1"], "expect": { "error": { "status": 503 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/2"], "expect": { "error": { "status": 503 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/3"], "expect": { "error": { "status": 503 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/4"], "expect": { "error": { "status": 503 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/5"],
+      "expect": { "error": { "status": 429, "message": "Можно искать размеры не больше 4 раз в минуту" } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "bob", "args": ["https://shop.example/5"], "expect": { "error": { "status": 503 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["not a link"], "expect": { "error": { "status": 400 } } },
+    { "clock": "+61s" },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["https://shop.example/5"], "expect": { "error": { "status": 503 } } }
+  ]
+}

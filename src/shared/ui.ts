@@ -79,7 +79,7 @@ export const describeVerdict = (v: Verdict, o: Opening, product: Product) => {
   }
   const gap = cm(Math.abs(v.gapCm))
   const axis = clearance && { width: "ширине", depth: "глубине", height: "высоте" }[clearance.axis]
-  const summary = v.gapCm < 0 ? `Не хватает ${gap} см` : v.gapCm === 0 ? "Без зазора" : `Общий запас ${gap} см`
+  const summary = v.gapCm < 0 ? `Не хватает ${gap} см` : v.gapCm === 0 ? "Без зазора" : `Минимальный запас ${gap} см`
   const note = axis ? `${summary} по ${axis}.` : `${summary}.`
   if (clearance) {
     const what = o.kind === "door" ? "Проём" : "Ниша"
