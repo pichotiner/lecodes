@@ -60,7 +60,7 @@ const check = (image, index) => {
   copyFileSync(join(folder, image), join(work, input))
   writeFileSync(flowFile, JSON.stringify({ steps: [
     { tap: "home-add", expect: { screen: "add" } },
-    { tap: "add-photo", pick: input, timeout: 90000, expect: { notText: "Ищем размеры в карточке товара" }, json: out },
+    { tap: "add-photo", pick: input, timeout: 90000, expect: { notText: "Ищем размеры" }, json: out },
   ] }))
   const started = Date.now()
   const options = { cwd: project, encoding: "utf8", timeout: 130000 }
