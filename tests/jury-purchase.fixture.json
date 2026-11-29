@@ -1,0 +1,17 @@
+{
+  "server/dims.server.ts#fromLink": {
+    "json": {
+      "ok": true,
+      "result": {
+        "source": "link",
+        "url": "https://hoff.ru/catalog/gostinaya/divany/pryamye_tkanevye/divan_chester_id4809834/?articul=80329157",
+        "title": "Диван Честер",
+        "category": "sofa",
+        "size": { "width": 172, "depth": 90, "height": 80 },
+        "packed": { "width": 92, "depth": 174, "height": 82 },
+        "confidence": 0.8,
+        "foundWhere": "Характеристики Hoff"
+      }
+    }
+  }
+}
