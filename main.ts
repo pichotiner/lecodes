@@ -4,7 +4,7 @@ import { dimsScreen } from "./src/screens/dims"
 import { homeScreen } from "./src/screens/home"
 import { resultScreen } from "./src/screens/result"
 import { toggleTheme } from "./src/shared/ui"
-import { startSession } from "./src/shared/session"
+import { session, startSession } from "./src/shared/session"
 import type { Product } from "./src/shared/types"
 import { addScreen, type InputSource } from "./src/screens/add"
 import { historyScreen, savedScreen } from "./src/screens/history"
@@ -22,9 +22,16 @@ const showDims = (product: Product | null, dimsIndex = 1, source?: InputSource) 
     startSession(item)
     manualPlan()
   }
+  const editMeasuredOpening = () => {
+    if (session.opening) {
+      draft.kind = session.opening.kind
+      draft[session.opening.kind].width = String(session.opening.width)
+    }
+    manualPlan()
+  }
   const showFit = (item: Product) => {
     startSession(item)
-    openFit({ onDone: () => Router.replace(resultScreen(editProduct, home)), onNoAr: manualPlan })
+    openFit({ onDone: () => Router.replace(resultScreen(editProduct, home, editMeasuredOpening)), onNoAr: manualPlan })
   }
   Router.push(dimsScreen(product, showFit, showPlan, back, source))
 }
