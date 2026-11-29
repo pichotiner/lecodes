@@ -1,0 +1,16 @@
+{
+  "server/dims.server.ts#fromPhoto": {
+    "json": { "ok": true, "result": {
+      "source": "photo", "title": "Шкаф", "category": "wardrobe",
+      "size": { "width": 90, "depth": 55, "height": 180 },
+      "foundWhere": "Таблица на скриншоте", "confidence": 0.92
+    } }
+  },
+  "server/dims.server.ts#fromLink": {
+    "json": { "ok": true, "result": {
+      "source": "link", "url": "https://example.com/komod", "title": "Комод", "category": "other",
+      "size": { "width": 120, "depth": 42, "height": 78 },
+      "foundWhere": "Поиск по модели", "confidence": 0.6
+    } }
+  }
+}

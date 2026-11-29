@@ -1,10 +1,11 @@
 import { action, copy, groupStyle, pageStyle, palette, heading } from "./collectionUi"
-import type { Product } from "../shared/types"
+import { fromLink, fromPhoto } from "../../server/dims.server"
+import type { ProductDraft } from "../shared/types"
 
-export type InputSource = { url?: string; image?: File; suggested?: Product }
-export type Recognize = (source: InputSource) => Promise<Product | null>
+type Source = { url: string; image?: never } | { image: File; url?: never }
+export type InputSource = Source & { suggested?: ProductDraft }
 
-export const addScreen = (next: (source?: InputSource) => void, recognize?: Recognize) => {
+export const addScreen = (next: (source?: InputSource) => void) => {
   let request = 0
   let pending = false
   let fallback: InputSource | undefined
@@ -12,45 +13,56 @@ export const addScreen = (next: (source?: InputSource) => void, recognize?: Reco
   const proceed = async (source: InputSource) => {
     if (pending) return
     fallback = source
-    if (!recognize) { next(source); return }
     pending = true
     const ticket = ++request
     const page = Router.current
     status.text = "Ищем размеры в карточке товара…"
     status.style({ display: "flex" })
     try {
-      const result = await recognize(source)
+      const result = source.image ? await fromPhoto(source.image) : await fromLink(source.url)
       if (ticket !== request || Router.current !== page) return
       if (result && [result.size?.width, result.size?.depth, result.size?.height].every(n => Number.isFinite(n) && n > 0 && n <= 1000)) {
         status.style({ display: "none" })
         next({ ...source, suggested: result })
       } else { status.text = "Размеры не найдены. Выберите другое фото или введите их вручную." }
-    } catch {
-      if (ticket === request) status.text = "Не удалось прочитать карточку. Повторите попытку или введите размеры вручную."
+    } catch (error) {
+      if (ticket !== request || Router.current !== page) return
+      if (error instanceof RpcError && error.status === 0) {
+        status.text = "Нет связи с сервером. Попробуйте ещё раз или введите размеры вручную."
+      } else {
+        status.text = error instanceof RpcError && [400, 402, 422, 429, 502, 503].includes(error.status)
+          ? error.message
+          : "Не удалось прочитать карточку. Повторите попытку или введите размеры вручную."
+      }
     } finally { if (ticket === request) pending = false }
   }
   const link = UIInput({ type: "text", placeholder: "https://", padding: 12, borderRadius: 10,
     borderWidth: 1, borderColor: palette.edge, color: palette.ink, backgroundColor: palette.bg }).named("add-url")
-  const hint = copy("Ссылка останется с товаром. Размеры укажете на следующем шаге.", 14)
+  const linkHelp = "Найдём размеры по ссылке. На следующем шаге их можно проверить и исправить."
+  const hint = copy(linkHelp, 14)
   const useLink = () => {
     const url = link.value.trim()
-    if (!/^https?:\/\/[^\s/]+\.[^\s/]+(?:[/?#]\S*)?$/i.test(url)) {
+    if (!/https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)) {
       hint.text = "Вставьте полную ссылку на товар, начиная с https://."
       hint.style({ color: "#FFC0B8" })
       return
     }
-    proceed({ url })
+    hint.style({ color: palette.muted })
+    hint.text = linkHelp
+    return proceed({ url })
   }
   const attach = async () => {
+    if (pending) return
+    const ticket = request
     try {
       const image = await openFilePicker({ accept: "image/*" })
-      if (image) proceed({ image })
+      if (image && ticket === request) await proceed({ image })
     } catch { toast("Не удалось открыть фото. Можно ввести размеры вручную.") }
   }
   return UIScreen(UIScrollable(
     heading("Что примеряем?"),
     UIColumn(copy("Ссылка на товар", 17, true), link, hint, action("Продолжить по ссылке", "add-link", useLink, true)).style(groupStyle),
-    UIColumn(copy("Фото или скриншот", 17, true), copy("Откройте снимок карточки рядом с полями размеров.", 14),
+    UIColumn(copy("Фото или скриншот", 17, true), copy("Выберите изображение, на котором видны характеристики товара.", 14),
       action("Выбрать изображение", "add-photo", attach)).style(groupStyle),
     status,
     action("Ввести размеры вручную", "add-manual", () => {
@@ -59,5 +71,9 @@ export const addScreen = (next: (source?: InputSource) => void, recognize?: Reco
       status.style({ display: "none" })
       next(fallback)
     }),
-  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle).named("add")
+  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle).named("add").onClose(() => {
+    ++request
+    pending = false
+    status.style({ display: "none" })
+  })
 }

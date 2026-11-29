@@ -36,7 +36,8 @@ const toCm = (text: string) => {
 
 const show = (value: number | undefined) => (value === undefined ? "" : String(value))
 
-export const dimsScreen = (draft: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, source?: InputSource) => {
+export const dimsScreen = (product: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, source?: InputSource) => {
+  const draft = source?.suggested ?? product
   const title = field("Название", "dims-title", draft?.title ?? "", "text")
   const width = field("Ширина, см", "dims-width", show(draft?.size.width), "number")
   const depth = field("Глубина, см", "dims-depth", show(draft?.size.depth), "number")
@@ -53,7 +54,7 @@ export const dimsScreen = (draft: Product | null, onFit: (product: Product) => v
       return null
     }
     return {
-      id: draft?.id ?? `manual-${Date.now()}`,
+      id: product?.id ?? `manual-${Date.now()}`,
       title: title.input.value.trim() || "Моя вещь",
       category: draft?.category ?? "other",
       source: draft?.source ?? (source?.url ? "link" : source?.image ? "photo" : "manual"),
@@ -73,7 +74,11 @@ export const dimsScreen = (draft: Product | null, onFit: (product: Product) => v
       heading("Размеры вещи"),
       divider(),
       ...(source?.image ? [UIImage(source.image).style({ width: "100%", height: 150, objectFit: "contain" })] : []),
-      ...(source?.url ? [UIText(source.url).style({ fontSize: 14, color: colors.muted })] : []),
+      ...(source?.url ? [UIText(draft?.url ?? source.url).style({ fontSize: 14, color: colors.muted })] : []),
+      ...(source?.suggested ? [
+        UIText(source.suggested.foundWhere || "Источник указан в карточке товара").style({ fontSize: 14, color: colors.muted }).named("dims-origin"),
+        UIText(`Уверенность ИИ: ${Math.round(source.suggested.confidence * 100)}%`).style({ fontSize: 14, color: colors.muted }).named("dims-confidence"),
+      ] : []),
       UIText(draft ? "Сверьте габариты со своей вещью и поправьте, если нужно." : "Введите габариты из карточки товара или измерьте вещь рулеткой.").style({ fontSize: 15, color: colors.muted }),
       title.row,
       width.row,

@@ -1,12 +1,34 @@
+import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
 import { plate, divider } from "../shared/plate"
 import { copy, heading, pageStyle } from "./collectionUi"
 import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 
-export const resultScreen = (onAgain: () => void, onHome: () => void, onSave: () => void) => {
+export const resultScreen = (onAgain: () => void, onHome: () => void) => {
   const product = session.product!
   const result = session.verdict
   const opening = session.opening
+
+  const photo = session.photo
+  const saveStatus = copy("", 15).named("result-save-status").style({ display: "none" })
+  let saving = false
+  const saveButton = primaryButton("Сохранить в историю", "result-save", async () => {
+    if (saving) return
+    saving = true
+    saveButton.style({ display: "none" })
+    saveStatus.text = "Сохраняем примерку…"
+    saveStatus.style({ display: "flex" })
+    try {
+      const fitting = { product, opening, verdict: result }
+      if (photo) await save(fitting, photo)
+      else await save(fitting)
+      saveStatus.text = "Примерка сохранена в истории"
+    } catch {
+      saving = false
+      saveStatus.text = "Не удалось сохранить примерку. Проверьте соединение и попробуйте ещё раз."
+      saveButton.style({ display: "flex" })
+    }
+  })
 
   const description = result && opening ? describeVerdict(result, opening) : null
   const headline = description
@@ -34,12 +56,13 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, onSave: ()
       divider(),
       UIText(`Вещь: ${sizeText(product.size)}`).style({ fontSize: 15, color: colors.muted }),
       ...(openingText ? [UIText(openingText).style({ fontSize: 15, color: colors.muted })] : []),
-      ...(session.photo ? [UIImage(session.photo).style({ height: 320, borderRadius: 16 })] : []),
+      ...(photo ? [UIImage(photo).style({ height: 320, borderRadius: 16 })] : []),
       UIText("Телефон мерит с погрешностью 1–3 см. Если запас маленький, перемерьте рулеткой.").style({
         fontSize: 13,
         color: colors.muted,
       }),
-      primaryButton("Сохранить в историю", "result-save", onSave),
+      saveButton,
+      saveStatus,
       UIRow(ghostButton("Ещё раз", "result-again", onAgain).style({flexGrow:1}),
         ghostButton("На главную", "result-home", onHome).style({flexGrow:1})).style({gap:8}),
     ).style({ flexGrow: 1, padding: 20, gap: 12 }),
