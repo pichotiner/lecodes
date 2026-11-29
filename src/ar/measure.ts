@@ -1,6 +1,7 @@
 const MARK_RADIUS = 0.02
 const LINE = 0.008
 const MARK_COLOR = "#ffcc00"
+const MAX_WIDTH_CM = 1000
 
 type Point = { x: number; y: number; z: number }
 
@@ -22,8 +23,7 @@ const mark = (p: Point) =>
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
 
-const line = (a: Point, b: Point) => {
-  const length = distance(a, b)
+const line = (a: Point, b: Point, length: number) => {
   const yaw = (Math.atan2(b.x - a.x, b.z - a.z) * 180) / Math.PI
   const pitch = (-Math.asin((b.y - a.y) / length) * 180) / Math.PI
   return Mesh.box({
@@ -42,6 +42,8 @@ export const createMeasure = (
   onResult: (centimeters: number) => void,
 ): Measure => {
   let active = false
+  let run = 0
+  let pending = false
   let points: Point[] = []
   let nodes: Node[] = []
 
@@ -52,28 +54,43 @@ export const createMeasure = (
   }
 
   const addPoint = (p: Point) => {
-    if (points.length === 2) clear()
     points.push(p)
     const dot = mark(p)
     nodes.push(dot)
     scene.add(dot)
     onPoint(points.length)
-    if (points.length < 2) return
-    const bar = line(points[0], points[1])
-    nodes.push(bar)
-    scene.add(bar)
-    onResult(Math.round(distance(points[0], points[1]) * 100))
   }
 
   scene.addEventListener("click", async ev => {
-    if (!active) return
-    const hits = await scene.hitTest(ev.clientX, ev.clientY, "any")
-    if (hits.length === 0) {
+    if (!active || pending) return
+    const ticket = run
+    pending = true
+    const hits = await scene.hitTest(ev.clientX, ev.clientY, "any").catch(() => [])
+    if (!active || ticket !== run) return
+    pending = false
+    const p = hits[0]?.pose.position
+    if (!p || ![p.x, p.y, p.z].every(Number.isFinite)) {
       toast("Не вижу поверхность. Нажмите на пол у края проёма или поводите телефоном.")
       return
     }
-    const p = hits[0].pose.position
-    addPoint({ x: p.x, y: p.y, z: p.z })
+    const point = { x: p.x, y: p.y, z: p.z }
+    const first = points[0]
+    if (!first) {
+      addPoint(point)
+      return
+    }
+    const length = distance(first, point)
+    const centimeters = Math.round(length * 100)
+    if (centimeters < 1 || centimeters > MAX_WIDTH_CM) {
+      toast("Нажмите на пол у другого края проёма. Ширина должна быть от 1 до 1000 см.")
+      return
+    }
+    const bar = line(first, point, length)
+    addPoint(point)
+    nodes.push(bar)
+    scene.add(bar)
+    active = false
+    onResult(centimeters)
   })
 
   return {
@@ -81,10 +98,14 @@ export const createMeasure = (
       return active
     },
     start() {
+      run++
+      pending = false
       active = true
       clear()
     },
     stop() {
+      run++
+      pending = false
       active = false
     },
     clear,

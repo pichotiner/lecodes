@@ -25,13 +25,7 @@ const row = (p: Product, onPick: (p: Product) => void) =>
 
 export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void, onTheme: () => void) =>
   UIScreen(UIScrollable(
-    UIRow(
-      heading("Влезет?").style({ flexShrink: 1 }),
-      UIButton(copy(colors.scheme === "light" ? "Тёмная тема" : "Светлая тема", 14, true))
-        .named("home-theme").onClick(onTheme)
-        .style({ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.card,
-          borderWidth: 1, borderColor: colors.line, $pressed: { opacity: .75 } }),
-    ).style({ justifyContent: "space-between", alignItems: "center", gap: 8 }),
+    heading("Влезет?"),
     sections(false,onHistory),
     copy("Поместится в нишу? Пройдёт в дверь?"),
     UIRow(
@@ -44,4 +38,6 @@ export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, o
     action("Найти размеры по ссылке или фото", "home-add", onAdd),
     UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),
       ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 9 }),
+    action(colors.scheme === "light" ? "Тёмная тема" : "Светлая тема", "home-theme", onTheme)
+      .style({ alignSelf: "flex-start" }),
   ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle()).named("home")

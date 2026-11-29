@@ -29,10 +29,10 @@ const extracted = (extra = {}) => ({
   ...extra,
 })
 
-const run = async (mock, url, data, pageCall) => {
+const run = async (mock, url, data, calls, sources) => {
   db.cachedProduct = { where: () => ({ first: async () => null }), upsert: async () => {} }
   const send = mock.fn(async ({ tools }) => tools
-    ? { text: "Ш×В×Г 150×210×45 см", calls: [pageCall] }
+    ? { stop: "end", text: "Ш×В×Г 150×210×45 см", calls, sources }
     : { data })
   globalThis.ai = { webFetch: () => ({ kind: "page" }), webSearch: () => ({ kind: "search" }), send }
   try {
@@ -48,7 +48,7 @@ for (const url of [
   "https://www.dns-shop.ru/product/1234/stiralnaya-mashina/",
 ]) {
   test(`fromLink goes straight to search for ${new URL(url).hostname}`, async ({ mock }) => {
-    const { draft, send } = await run(mock, url, extracted(), { tool: "search", result: {} })
+    const { draft, send } = await run(mock, url, extracted(), [{ tool: "search", result: { sources: [] } }])
     const tools = send.mock.calls[0].arguments[0].tools
     assert.deepEqual(Object.keys(tools), ["search"])
     assert.ok(draft.confidence <= 0.6)
@@ -62,7 +62,7 @@ for (const url of [
   "https://www.ozon.ru/product/divan-odos-339855468/",
 ]) {
   test(`fromLink still reads the page first for ${new URL(url).hostname}`, async ({ mock }) => {
-    const { draft, send } = await run(mock, url, extracted(), { tool: "page", result: {} })
+    const { draft, send } = await run(mock, url, extracted(), [{ tool: "page", result: { url } }])
     assert.deepEqual(Object.keys(send.mock.calls[0].arguments[0].tools).sort(), ["page", "search"])
     assert.equal(draft.confidence, 0.9)
   })
@@ -70,8 +70,27 @@ for (const url of [
 
 test("dimensions taken only from the product name are capped at 0.4 and labelled", async ({ mock }) => {
   const { draft } = await run(mock, "https://hoff.ru/catalog/shkaf_150x45x210/",
-    extracted({ fromTitleOnly: true, foundWhere: "название: 150x210x45 см" }), { tool: "page", result: {} })
+    extracted({ fromTitleOnly: true, foundWhere: "название: 150x210x45 см" }), [{ tool: "page", result: {} }])
   assert.equal(draft.confidence, 0.4)
   assert.match(draft.foundWhere, /^по названию товара, без характеристик: /)
   assert.deepEqual(draft.size, { width: 150, depth: 45, height: 210 })
+})
+
+test("the draft includes durable web citations only once and does not attribute numbers to an arbitrary domain", async ({ mock }) => {
+  const productUrl = "https://shop.example/wardrobe"
+  const sourceUrl = "https://manufacturer.example/models/wardrobe"
+  const calls = [
+    { tool: "page", result: { url: productUrl } },
+    { tool: "search", result: { sources: [{ url: "https://uncited.example/", title: "Uncited" }] } },
+  ]
+  const sources = [
+    { url: sourceUrl, title: "  Карточка производителя  " },
+    { url: sourceUrl, title: "Дубликат" },
+    { url: "file:///tmp/example", title: "Локальный файл" },
+    { url: "https://user@example.com/", title: "Личные данные" },
+  ]
+  const { draft } = await run(mock, productUrl, extracted(), calls, sources)
+  assert.deepEqual(draft.sources, [{ url: sourceUrl, title: "Карточка производителя" }])
+  assert.match(draft.foundWhere, /^карточка и поиск:/)
+  assert.equal(draft.confidence, 0.6)
 })

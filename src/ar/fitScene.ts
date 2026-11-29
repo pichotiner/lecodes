@@ -1,6 +1,6 @@
 import { fitProduct } from "../logic/fit"
-import { session } from "../shared/session"
-import type { Opening } from "../shared/types"
+import { session, startSession } from "../shared/session"
+import type { Opening, Product } from "../shared/types"
 import { colors, sizeText } from "../shared/ui"
 import { buildBox } from "./box"
 import { createMeasure } from "./measure"
@@ -28,29 +28,43 @@ const hudButton = (text: string, name: string, onClick: () => void, primary = fa
     .named(name)
     .onClick(onClick)
 
-export const openFit = async (handlers: FitHandlers) => {
-  const product = session.product
-  if (!product) return
+export const openFit = async (product: Product, handlers: FitHandlers) => {
   if (activeScene) return
+  startSession(product)
   if (!ARScene.supported) {
     toast("На этом телефоне нет AR для примерки. Открываю схему: введите замер вручную.")
     handlers.onNoAr()
     return
   }
+  if (device.platform === "web") {
+    toast("В браузере камера не измеряет проёмы. Открываю схему: введите замер вручную.")
+    handlers.onNoAr()
+    return
+  }
 
+  const screenBeforeCamera = Presentable.current
   const scene = new ARScene()
   activeScene = scene
   let left = false
+  let finishing = false
   let floorFound = false
-  let measureReady = false
+  let opening: Opening | null = null
 
-  const box = buildBox(product.size)
+  const box = new Node()
+  const productBox = buildBox(product.size)
+  let packedBox: Node | undefined
+  box.add(productBox)
   box.visible = false
   scene.root.add(box)
   scene.showPlanes = true
-  let controls = scene.addControls(box, { pinch: false })
+  let controls: ReturnType<ARScene["addControls"]> | undefined = scene.addControls(box, { pinch: false })
+  const detachControls = () => {
+    controls?.remove()
+    controls = undefined
+  }
 
-  const title = UIText(`${product.title} · ${sizeText(product.size)}`).style({
+  const productTitle = `${product.title} · ${sizeText(product.size)}`
+  const title = UIText(productTitle).style({
     color: colors.ink,
     fontSize: 15,
     fontWeight: 600,
@@ -61,7 +75,7 @@ export const openFit = async (handlers: FitHandlers) => {
   let measuringKind: Opening["kind"] = "niche"
 
   const showStatusHint = () => {
-    if (measure.active || measureReady) return
+    if (left || finishing || measure.active || opening) return
     if (scene.trackingState === "limited" && scene.trackingReason) {
       hint.text = trackingProblemHints[scene.trackingReason]
       return
@@ -75,70 +89,90 @@ export const openFit = async (handlers: FitHandlers) => {
       if (count === 1) hint.text = "Теперь нажмите на пол у второго края."
     },
     centimeters => {
-      session.opening = { kind: measuringKind, width: centimeters, method: "ar" }
+      opening = { kind: measuringKind, width: centimeters, method: "ar" }
       const what = measuringKind === "door" ? "Проём" : "Ниша"
       measured.text = `${what}: ${centimeters} см`
       hint.text = "Замер готов. Нажмите «Готово» или замерьте заново."
-      measureReady = true
-      measure.stop()
       controls = scene.addControls(box, { pinch: false })
     },
   )
 
   const startMeasure = (kind: Opening["kind"]) => {
+    if (left || finishing) return
     measuringKind = kind
-    measureReady = false
-    session.opening = null
-    controls.remove()
+    opening = null
+    const packed = kind === "door" ? product.packed : undefined
+    if (packed && !packedBox) {
+      packedBox = buildBox(packed)
+      box.add(packedBox)
+    }
+    productBox.visible = !packed
+    if (packedBox) packedBox.visible = !!packed
+    title.text = packed ? `${product.title} · в упаковке ${sizeText(packed)}` : productTitle
+    detachControls()
     measure.start()
     measured.text = ""
     hint.text = kind === "door" ? "Нажмите на пол у левого края дверного проёма." : "Нажмите на пол у левого края ниши."
   }
 
   const placeInFront = () => {
+    if (left || finishing) return
     scene.placeRoot()
     box.position = [0, 0, 0]
     box.eulerAngles = [0, 0, 0]
   }
 
   const turn = () => {
+    if (left || finishing) return
     box.eulerAngles = [0, (box.eulerAngles.y + 90) % 360, 0]
   }
 
   const forget = () => {
+    if (left) return false
     left = true
+    measure.stop()
+    detachControls()
     if (activeScene === scene) activeScene = null
+    return true
   }
 
   const leave = () => {
-    if (left) return false
-    forget()
-    if (Router.current === scene) Router.pop()
+    if (!forget()) return false
+    if (Presentable.current === scene) Router.pop()
     scene.close()
     return true
   }
 
   const fallBackToPlan = (message: string) => {
+    const current = Presentable.current
+    const stillOnFitPath = current === scene || current === screenBeforeCamera
     if (!leave()) return
+    if (!stillOnFitPath) return
     toast(message)
     handlers.onNoAr()
   }
 
   const finish = async () => {
-    if (left) return
+    if (left || finishing || Presentable.current !== scene) return
+    finishing = true
     if (measure.active) {
       measure.stop()
       measure.clear()
     }
-    try {
-      session.photo = await scene.capture()
-    } catch {
-      session.photo = null
-    }
-    session.verdict = session.opening ? fitProduct(product, session.opening) : null
+    detachControls()
+    hint.text = "Завершаю примерку…"
+    const photo = await scene.capture().catch(() => null)
+    if (left || Presentable.current !== scene) return
+    session.opening = opening
+    session.photo = photo
+    session.verdict = opening ? fitProduct(product, opening) : null
     forget()
-    await handlers.onDone()
-    scene.close()
+    try {
+      await handlers.onDone()
+    } finally {
+      if (Presentable.current === scene) Router.pop()
+      scene.close()
+    }
   }
 
   const top = UIWidget(title, hint, measured).style({
@@ -176,19 +210,14 @@ export const openFit = async (handlers: FitHandlers) => {
   scene.addEventListener("tracking", showStatusHint)
   scene.addEventListener("error", () => fallBackToPlan("Камера для примерки выключилась. Открываю схему: введите замер вручную."))
   scene.addEventListener("end", forget)
-  scene.onBack(() => {
-    leave()
+  scene.onBack(leave)
+  scene.onClose(() => {
+    if (forget()) scene.close()
   })
 
-  const screenBeforeCamera = Router.current
   try {
     await Router.push(scene)
   } catch {
-    if (left) return
-    forget()
-    scene.close()
-    if (Router.current !== screenBeforeCamera) return
-    toast("Не получилось включить камеру для примерки. Открываю схему.")
-    handlers.onNoAr()
+    fallBackToPlan("Не получилось включить камеру для примерки. Открываю схему.")
   }
 }

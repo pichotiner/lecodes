@@ -16,13 +16,62 @@ const productColor = (result: Verdict | null) => {
   return "#df9d97"
 }
 
-export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, result: Verdict | null) => {
+const cm = (value: number) => String(Number(value.toFixed(1))).replace(".", ",")
+
+const drawDoor = (canvas: Canvas, opening: Opening, placement: Dims, result: Verdict | null, packed: boolean) => {
+  const doorHeight = opening.height ?? placement.height
+  const scale = Math.min((SIZE - PAD * 2) / Math.max(opening.width, placement.width),
+    (HEIGHT - PAD * 2) / Math.max(doorHeight, placement.height))
+  const width = opening.width * scale
+  const height = doorHeight * scale
+  const left = (SIZE - width) / 2
+  const floor = HEIGHT - PAD
+  const objectWidth = placement.width * scale
+  const objectHeight = placement.height * scale
+  const objectLeft = (SIZE - objectWidth) / 2
+  const isProjection = result?.tiltDeg !== undefined
+
+  canvas.fillStyle = colors.opening
+  canvas.fillRect(left, floor - height, width, height)
+  if (isProjection) {
+    canvas.strokeStyle = colors.ink
+    canvas.lineWidth = 2
+    canvas.setLineDash([4, 4])
+    canvas.strokeRect(objectLeft, floor - objectHeight, objectWidth, objectHeight)
+    canvas.setLineDash([])
+  } else {
+    canvas.fillStyle = productColor(result)
+    canvas.fillRect(objectLeft, floor - objectHeight, objectWidth, objectHeight)
+  }
+  canvas.fillStyle = colors.accent
+  canvas.fillRect(left - WALL, floor - height, WALL, height)
+  canvas.fillRect(left + width, floor - height, WALL, height)
+  if (opening.height !== undefined) canvas.fillRect(left - WALL, floor - height - WALL, width + WALL * 2, WALL)
+
+  const item = packed ? "Упаковка" : "Вещь"
+  const label = isProjection ? `Проекция ${packed ? "упаковки" : "вещи"}` : item
+  const heightLabel = opening.height === undefined ? "" : ` × ${cm(opening.height)}`
+  canvas.fillStyle = colors.ink
+  canvas.fillText(`${label} · ${cm(placement.width)} × ${cm(placement.height)} см`, SIZE / 2, 12)
+  canvas.fillText(`Проём · ${cm(opening.width)}${heightLabel} см`, SIZE / 2, HEIGHT - 12)
+}
+
+export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, result: Verdict | null, packed = false) => {
   canvas.reset()
   canvas.fillStyle = colors.card
   canvas.fillRect(0, 0, SIZE, HEIGHT)
   canvas.fillStyle = colors.line
   for (let x = 8; x < SIZE; x += 12) {
     for (let y = 8; y < HEIGHT; y += 12) canvas.fillRect(x,y,1,1)
+  }
+
+  canvas.font = "14px sans-serif"
+  canvas.textAlign = "center"
+  canvas.textBaseline = "middle"
+  if (opening?.kind === "door") {
+    drawDoor(canvas, opening, result?.placement ?? size, result, packed)
+    canvas.update()
+    return
   }
 
   const turned = result !== null && result.rotated && opening?.kind === "niche"
@@ -47,10 +96,7 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   canvas.fillStyle = productColor(result)
   canvas.fillRect((SIZE - productWidth * scale) / 2, top, productWidth * scale, productDepth * scale)
 
-  canvas.font = "14px sans-serif"
-  canvas.textAlign = "center"
-  canvas.textBaseline = "middle"
-  const fullLabel = `Вещь · ${productWidth} × ${productDepth} см`
+  const fullLabel = `${packed ? "Упаковка" : "Вещь"} · ${productWidth} × ${productDepth} см`
   const shortLabel = `${productWidth} × ${productDepth}`
   const roomInside = productWidth * scale - LABEL_MARGIN * 2
   const fits = (text: string) => canvas.measureText(text).width <= roomInside
@@ -62,10 +108,9 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
     canvas.fillText(fullLabel, SIZE / 2, top - WALL - 10)
   }
   if (opening) {
-    const what = opening.kind === "door" ? "Проём" : "Ниша"
     const depth = opening.depth === undefined ? "" : ` × ${opening.depth}`
     canvas.fillStyle = colors.ink
-    canvas.fillText(`${what} · ${nicheWidth}${depth} см`, SIZE / 2, HEIGHT - 12)
+    canvas.fillText(`Ниша · ${nicheWidth}${depth} см`, SIZE / 2, HEIGHT - 12)
   }
   canvas.update()
 }
