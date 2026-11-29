@@ -10,15 +10,45 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
   let request = 0
   let pending = false
   let fallback: InputSource | undefined
+  let stageTimer: number | undefined
+  let animation: ReturnType<UIColumn["animateTo"]> | undefined
   const status = copy("", 14).style({ display: "none" }).named("add-status")
+  const progress = UIColumn().style({ height: 4, width: "40%", borderRadius: 2, backgroundColor: colors.accent })
+  const progressTrack = UIColumn(progress).style({ display: "none", height: 4, borderRadius: 2, backgroundColor: colors.line }).named("add-progress")
+  const setPending = (value: boolean) => {
+    pending = value
+    link.style({ pointerEvents: value ? "none" : "all" })
+    linkButton.style({ opacity: value || !currentUrl() ? .55 : 1, pointerEvents: value ? "none" : "all" })
+    photoButton.style({ opacity: value ? .55 : 1, pointerEvents: value ? "none" : "all" })
+    progressTrack.style({ display: value ? "flex" : "none" })
+    manualButton.style({ display: value ? "none" : "flex" })
+    cancelButton.style({ display: value ? "flex" : "none" })
+    if (value) {
+      animation = progress.animateTo({ opacity: [1, .25, 1], duration: 900, loop: true })
+    } else {
+      if (stageTimer !== undefined) clearTimeout(stageTimer)
+      stageTimer = undefined
+      animation?.cancel()
+      animation = undefined
+    }
+  }
+  const stop = () => {
+    ++request
+    setPending(false)
+    status.style({ display: "none" })
+  }
   const proceed = async (source: InputSource) => {
     if (pending) return
     fallback = source
-    pending = true
     const ticket = ++request
     const page = Router.current
-    status.text = "Ищем размеры в карточке товара…"
+    setPending(true)
+    link.blur()
+    status.text = source.image ? "Читаем изображение…" : "Проверяем ссылку…"
     status.style({ display: "flex" })
+    stageTimer = setTimeout(() => {
+      status.text = source.image ? "Ищем размеры на изображении…" : "Ищем размеры по ссылке или модели товара…"
+    }, 2200)
     try {
       const result = source.image ? await fromPhoto(source.image) : await fromLink(source.url)
       if (ticket !== request || Router.current !== page) return
@@ -35,7 +65,7 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
           ? error.message
           : "Не удалось прочитать карточку. Повторите попытку или введите размеры вручную."
       }
-    } finally { if (ticket === request) pending = false }
+    } finally { if (ticket === request) setPending(false) }
   }
   const link = UIInput({ type: "text", placeholder: "https://", padding: 12, borderRadius: 10,
     borderWidth: 1, borderColor: colors.control, color: colors.ink, backgroundColor: colors.bg }).named("add-url")
@@ -43,18 +73,17 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
   const hint = copy(linkHelp, 14)
   const currentUrl = () => link.value.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
   link.onChange(() => {
+    if (pending) return
     const url = currentUrl()
-    linkButton.style({ opacity: url ? 1 : .55 })
     if (url) {
       hint.text = linkHelp
       hint.style({ color: colors.muted })
     }
     if (fallback) {
-      ++request
-      pending = false
       fallback = undefined
-      status.style({ display: "none" })
+      stop()
     }
+    linkButton.style({ opacity: url ? 1 : .55 })
   })
   const useLink = () => {
     const url = currentUrl()
@@ -76,22 +105,18 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
     } catch { toast("Не удалось открыть фото. Можно ввести размеры вручную.") }
   }
   const linkButton = action("Найти размеры по ссылке", "add-link", useLink, true).style({ opacity: .55 })
+  const photoButton = action("Выбрать изображение", "add-photo", attach)
+  const enterManually = () => {
+    stop()
+    const url = currentUrl()
+    next(fallback ?? (url ? { url } : undefined))
+  }
+  const manualButton = action("Ввести размеры вручную", "add-manual", enterManually)
+  const cancelButton = action("Отмена — ввести вручную", "add-cancel", enterManually).style({ display: "none" })
   return UIScreen(UIScrollable(
     backHeading("Что примеряем?", "add-back", back),
     UIColumn(copy("Ссылка на товар", 17, true), link, hint, linkButton).style(groupStyle()),
-    UIColumn(copy("Фото или скриншот", 17, true), copy("Выберите изображение, на котором видны характеристики товара.", 14),
-      action("Выбрать изображение", "add-photo", attach)).style(groupStyle()),
-    status,
-    action("Ввести размеры вручную", "add-manual", () => {
-      ++request
-      pending = false
-      status.style({ display: "none" })
-      const url = currentUrl()
-      next(fallback ?? (url ? { url } : undefined))
-    }),
-  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle()).named("add").onClose(() => {
-    ++request
-    pending = false
-    status.style({ display: "none" })
-  })
+    UIColumn(copy("Фото или скриншот", 17, true), copy("Выберите изображение, на котором видны характеристики товара.", 14), photoButton).style(groupStyle()),
+    status, progressTrack, cancelButton, manualButton,
+  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle()).named("add").onClose(stop)
 }
