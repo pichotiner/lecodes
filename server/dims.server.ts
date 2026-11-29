@@ -18,6 +18,7 @@ type Extracted = {
 const MAX_CM = 1000
 const MIN_CM = 0.1
 const MAX_URL_LENGTH = 2000
+const RULES_VERSION = 1
 const TRACKING_PARAMS = /^(utm_.*|gclid|yclid|fbclid|ysclid|_openstat|from|asb|asb2|at|sh)$/i
 
 type WebUrl = { hash: string; searchParams: { keys(): Iterable<string>; delete(key: string): void }; toString(): string }
@@ -143,7 +144,7 @@ function toDraft(data: Extracted, source: "link" | "photo", url?: string): Produ
 export async function fromLink(link: string): Promise<ProductDraft> {
   const url = cleanUrl(link)
   const cached = await db.cachedProduct.where({ url }).first()
-  if (cached) return cached.draft
+  if (cached?.rulesVersion === RULES_VERSION) return cached.draft
 
   const page = await withAi(() =>
     ai.send({
@@ -178,7 +179,7 @@ export async function fromLink(link: string): Promise<ProductDraft> {
         foundWhere: `не со страницы магазина, по поиску${sourceSite ? ` (${sourceSite})` : ""}: ${found.foundWhere}`.slice(0, 200),
       }
 
-  await db.cachedProduct.upsert({ url }, { draft })
+  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION })
   return draft
 }
 
