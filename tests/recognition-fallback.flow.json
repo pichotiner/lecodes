@@ -11,7 +11,7 @@
     { "type": "dims-height", "text": "78" },
     { "tap": "dims-plan", "expect": { "screen": "plan" } },
     { "type": "plan-width", "text": "126" },
-    { "tap": "plan-done", "expect": { "screen": "result", "text": "Общий запас 6 см по ширине" } },
+    { "tap": "plan-done", "expect": { "screen": "result", "text": "Минимальный запас 6 см по ширине" } },
     { "tap": "result-home" },
     { "tap": "home-add" },
     { "tap": "add-photo", "pick": { "name": "notes.txt", "text": "120 x 42 x 78" },
