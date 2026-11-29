@@ -1,6 +1,6 @@
 {
   "name": "Влезет?",
   "icon": "assets/icon.png",
-  "iconBackground": "#1d9bf0",
+  "iconBackground": "#0e9fae",
   "plugins": ["ar"]
 }
