@@ -11,7 +11,8 @@
       "source": "link", "url": "https://example.com/komod", "title": "Комод", "category": "other",
       "size": { "width": 120, "depth": 42, "height": 78 },
       "packed": { "width": 135, "depth": 60, "height": 85 },
-      "foundWhere": "Поиск по модели", "confidence": 0.6
+      "foundWhere": "Поиск по модели", "confidence": 0.6,
+      "sources": [{ "url": "https://maker.example/komod/specs", "title": "Характеристики производителя" }]
     } }
   }
 }

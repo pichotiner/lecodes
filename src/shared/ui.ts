@@ -85,15 +85,23 @@ export const describeVerdict = (v: Verdict, o: Opening, product: Product) => {
   }
   const gap = cm(Math.abs(v.gapCm))
   const axis = clearance && { width: "ширине", depth: "глубине", height: "высоте" }[clearance.axis]
-  const summary = v.gapCm < 0 ? `Не хватает ${gap} см` : v.gapCm === 0 ? "Без зазора" : `Минимальный запас ${gap} см`
+  const amount = Math.abs(v.gapCm) < 0.1 ? "менее 0,1" : gap
+  const summary = v.gapCm < 0 ? `Не хватает ${amount} см` : v.gapCm === 0 ? "Без зазора" : `Минимальный запас ${amount} см`
   const note = axis ? `${summary} по ${axis}.` : `${summary}.`
   if (clearance) {
     const what = o.kind === "door" ? "Проём" : "Ниша"
     const item = o.kind === "door" && product.packed ? "упаковка" : "вещь"
+    const dimension = v.tiltDeg === undefined ? item : product.packed ? "проекция упаковки" : "проекция вещи"
     const relation = Math.abs(clearance.available - clearance.needed - v.gapCm) < 1e-8 ? "=" : "≈"
-    notes.push(`${what} ${cm(clearance.available)} − ${item} ${cm(clearance.needed)} ${relation} ${cm(v.gapCm)} см.`)
+    const needed = v.tiltDeg === undefined ? clearance.needed : Number(clearance.needed.toFixed(2))
+    const difference = Math.abs(v.gapCm) > 0 && Math.abs(v.gapCm) < 0.1 ? "" : ` ${relation} ${cm(v.gapCm)} см`
+    notes.push(`${what} ${cm(clearance.available)} − ${dimension} ${cm(needed)}${difference}.`)
   }
-  if (v.rotated) notes.push(o.kind === "door" ? "С учётом поворота вещи." : "При повороте на 90°.")
+  if (v.tiltDeg !== undefined) {
+    const angle = cm(Number(v.tiltDeg.toFixed(1)))
+    notes.push(v.fits === "no" ? `Даже при наклоне примерно на ${angle}° в плоскости проёма.`
+      : `При наклоне примерно на ${angle}° в плоскости проёма. Проверьте, есть ли место для манёвра.`)
+  } else if (v.rotated) notes.push(o.kind === "door" ? "С учётом поворота вещи." : "При повороте на 90°.")
   if (missing) notes.push(`Проверьте также ${missing} ${o.kind === "door" ? "проёма" : "ниши"}.`)
   return { title, note, details: notes.join(" ") }
 }

@@ -12,13 +12,17 @@ export type Product = {
   url?: string
 }
 
-export type ProductDraft = Omit<Product, "id"> & { confidence: number; foundWhere: string }
+export type ProductDraft = Omit<Product, "id"> & {
+  confidence: number
+  foundWhere: string
+  sources?: { url: string; title: string }[]
+}
 
 export type Opening = { kind: "niche" | "door"; method?: "manual" | "ar"; width: number; height?: number; depth?: number }
 
 export type Clearance = { axis: keyof Dims; available: number; needed: number }
 
-export type Verdict = { fits: "yes" | "tight" | "no"; gapCm: number; rotated: boolean; note: string; clearance?: Clearance; placement?: Dims }
+export type Verdict = { fits: "yes" | "tight" | "no"; gapCm: number; rotated: boolean; note: string; clearance?: Clearance; placement?: Dims; tiltDeg?: number }
 
 export type Fitting = {
   id: string

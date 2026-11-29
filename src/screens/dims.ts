@@ -14,6 +14,7 @@ const readSize = (width: ReturnType<typeof dimensionField>, depth: typeof width,
 
 export const dimsScreen = (product: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, back: () => void, source?: InputSource) => {
   const draft = source?.suggested ?? product
+  const sources = source?.suggested?.sources ?? []
   const title = inputField("Название", "dims-title", draft?.title ?? "", "text")
   const width = dimensionField("Ширина", "dims-width", draft?.size.width)
   const depth = dimensionField("Глубина", "dims-depth", draft?.size.depth)
@@ -37,7 +38,7 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
   const packAction = UIText("").style({ color: colors.ink, fontSize: 15, fontWeight: 600 })
   const setPacked = (size?: Dims) => {
     packed = size
-    packSummary.text = size ? `В упаковке: ${sizeText(size)}` : "Без упаковки"
+    packSummary.text = size ? `В упаковке: ${sizeText(size)}` : "Размеры упаковки не указаны"
     packAction.text = size ? "Изменить" : "Добавить упаковку"
     removePack.style({ display: size ? "flex" : "none" })
   }
@@ -126,20 +127,24 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
       ...(source?.image ? [UIImage(source.image).style({ width: "100%", height: 150, objectFit: "contain" })] : []),
       ...(source?.url ? [UIText(draft?.url ?? source.url).style({ fontSize: 14, color: colors.muted })] : []),
       ...(source?.suggested ? [
-        UIText(source.suggested.foundWhere || "Источник указан в карточке товара").style({ fontSize: 14, color: colors.muted }).named("dims-origin"),
+        ...(source.suggested.foundWhere ? [copy(source.suggested.foundWhere, 14).named("dims-origin")] : []),
         UIText(`Уверенность ИИ: ${Math.round(source.suggested.confidence * 100)}%`).style({ fontSize: 14, color: colors.muted }).named("dims-confidence"),
+        ...(sources.length ? [UIColumn(
+          copy("Источники", 14, true),
+          ...sources.map(({ title, url }, index) => action(title || url, `dims-source-${index}`, () => openURL(url))),
+        ).style({ gap: 6 })] : []),
       ] : []),
       UIText("Укажите размеры в сантиметрах. Перед примеркой сверьте их с карточкой товара или рулеткой.").style({ fontSize: 15, color: colors.muted }),
       title.row,
       width.row,
       depth.row,
       height.row,
-      ...(draft?.packed ? [UIColumn(
+      UIColumn(
         packSummary,
-        copy("Учитываем упаковку при проверке дверного проёма.", 14),
+        copy("Если понесёте вещь в упаковке, укажите её габариты для проверки двери.", 14),
         packButtons,
         packEditor,
-      ).style(groupStyle())] : []),
+      ).style(groupStyle()),
     ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }),
     UIColumn(
       action("Проверить без камеры", "dims-plan", go(onPlan), true),

@@ -19,10 +19,18 @@ type Extracted = {
 const MAX_CM = 1000
 const MIN_CM = 0.1
 const MAX_URL_LENGTH = 2000
-const RULES_VERSION = 2
+const RULES_VERSION = 3
 const TRACKING_PARAMS = /^(utm_.*|gclid|yclid|fbclid|ysclid|_openstat|from|asb|asb2|at|sh)$/i
 
-type WebUrl = { hash: string; searchParams: { keys(): Iterable<string>; delete(key: string): void }; toString(): string }
+type WebUrl = {
+  hash: string
+  hostname: string
+  protocol: string
+  username: string
+  password: string
+  searchParams: { keys(): Iterable<string>; delete(key: string): void }
+  toString(): string
+}
 const WebUrl = (globalThis as unknown as { URL: new (href: string) => WebUrl }).URL
 
 const MANUAL = "Введите размеры вручную или выберите пример."
@@ -60,8 +68,10 @@ const SEARCH_FIRST_SYSTEM = [
 const SEARCH_FIRST_SITES = ["lemanapro.ru", "mvideo.ru", "dns-shop.ru"]
 
 const FAILED_LINK_TTL_MS = 10 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const REMEMBERED_FAILURES = [422]
+const REJECTED_PAGE_ERRORS = ["url_not_accessible", "url_not_allowed", "unsupported_content_type"]
 
 const RECOGNITIONS_PER_MINUTE = 4
 
@@ -70,6 +80,8 @@ const MINUTE_MS = 60 * 1000
 const SEARCH_CONFIDENCE_CAP = 0.6
 
 const TITLE_CONFIDENCE_CAP = 0.4
+
+const activeLinks = new Map<string, Promise<ProductDraft>>()
 
 const EXTRACT_SYSTEM = `Ты превращаешь заметки о товаре в точные данные.\n${RULES}`
 
@@ -80,6 +92,9 @@ const userError = (status: number, message: string) => new ApiError(status, mess
 const blocked = () => userError(422, `Магазин не пустил на страницу. Пришлите скриншот характеристик. ${MANUAL}`)
 
 const notFound = (where: string) => userError(422, `Не нашёл размеры ${where}. ${MANUAL}`)
+const busy = () => userError(429, `Слишком много запросов сразу. Попробуйте через несколько секунд. ${MANUAL}`)
+const unavailable = () => userError(503, `ИИ сейчас недоступен. ${MANUAL}`)
+const incomplete = () => userError(502, `ИИ не смог разобрать размеры. ${MANUAL}`)
 
 function humanAiError(error: unknown): unknown {
   if (!(error instanceof AiError)) return error
@@ -89,11 +104,11 @@ function humanAiError(error: unknown): unknown {
       return userError(402, `ИИ на сегодня всё. ${MANUAL}`)
     case "busy":
     case "limit":
-      return userError(429, `Слишком много запросов сразу. Попробуйте через несколько секунд. ${MANUAL}`)
+      return busy()
     case "unavailable":
-      return userError(503, `ИИ сейчас недоступен. ${MANUAL}`)
+      return unavailable()
     case "incomplete":
-      return userError(502, `ИИ не смог разобрать размеры. ${MANUAL}`)
+      return incomplete()
     default:
       return error
   }
@@ -160,16 +175,29 @@ function cleanUrl(link: string): string {
   }
   const clean = url.toString()
   if (clean.length > MAX_URL_LENGTH) throw userError(400, `Ссылка слишком длинная. ${MANUAL}`)
+  if (url.username || url.password) throw userError(400, `Ссылка содержит данные для входа. Пришлите ссылку на общедоступную карточку. ${MANUAL}`)
   return clean
 }
 
-function siteOf(link: string | undefined): string | undefined {
-  if (!link) return undefined
+function siteOf(link: string): string | undefined {
   try {
-    return new WebUrl(link).toString().split("/")[2]?.replace(/^www\./, "")
+    return new WebUrl(link).hostname.replace(/^www\./, "")
   } catch {
     return undefined
   }
+}
+
+function citedSources(sources: AiSource[] = []): NonNullable<ProductDraft["sources"]> {
+  const links = new Map<string, { url: string; title: string }>()
+  for (const source of sources) {
+    try {
+      const url = new WebUrl(source.url)
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) continue
+      const href = url.toString()
+      if (!links.has(href)) links.set(href, { url: href, title: source.title.trim().slice(0, 120) || url.hostname })
+    } catch {}
+  }
+  return Array.from(links.values())
 }
 
 function toCm(value: number | null): number | undefined {
@@ -210,12 +238,27 @@ function searchFirst(link: string): boolean {
 
 export async function fromLink(link: string): Promise<ProductDraft> {
   const url = cleanUrl(link)
-  const cached = await db.cachedProduct.where({ url }).first()
-  if (cached?.rulesVersion === RULES_VERSION) return cached.draft
-  const failed = await recentFailure(url)
-  if (failed) throw failed
-  await countRecognition()
+  const { result } = await ordered(`link:${url}`, async () => {
+    const running = activeLinks.get(url)
+    if (running) return { result: running }
 
+    const cached = await db.cachedProduct.where({ url }).first()
+    if (cached?.rulesVersion === RULES_VERSION) {
+      const ttl = cached.draft.confidence <= SEARCH_CONFIDENCE_CAP ? DAY_MS : 7 * DAY_MS
+      if (Date.now() - cached.createdAt < ttl) return { result: Promise.resolve(cached.draft) }
+    }
+    const failed = await recentFailure(url)
+    if (failed) throw failed
+    await countRecognition()
+
+    const result = refreshLink(url).finally(() => activeLinks.delete(url))
+    activeLinks.set(url, result)
+    return { result }
+  })
+  return result
+}
+
+async function refreshLink(url: string): Promise<ProductDraft> {
   let draft: ProductDraft
   try {
     draft = await recognizeLink(url)
@@ -223,8 +266,15 @@ export async function fromLink(link: string): Promise<ProductDraft> {
     await rememberFailure(url, error)
     throw error
   }
-  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION })
+  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION, createdAt: Date.now() })
   return draft
+}
+
+function temporaryWebError(calls: AiToolCall[]): ApiError | undefined {
+  const errors = calls.flatMap(call => call.error && !(call.tool === "page" && REJECTED_PAGE_ERRORS.includes(call.error)) ? [call.error] : [])
+  if (errors.includes("too_many_requests")) return busy()
+  if (errors.includes("unavailable")) return unavailable()
+  if (errors.length) return incomplete()
 }
 
 async function recognizeLink(url: string): Promise<ProductDraft> {
@@ -239,29 +289,35 @@ async function recognizeLink(url: string): Promise<ProductDraft> {
     }),
   )
   const calls = page.calls ?? []
-  const readPage = calls.some(call => call.tool === "page" && call.error === undefined)
-  const searched = calls.some(call => call.tool === "search" && call.error === undefined)
-  if (!readPage && !searched) throw blocked()
-  if (!page.text.trim()) throw notFound("на странице")
+  const webError = temporaryWebError(calls)
+  if (page.stop !== "end") throw webError ?? incomplete()
+  const readPage = calls.some(call => call.tool === "page" && call.result !== undefined)
+  const searched = calls.some(call => call.tool === "search" && call.result !== undefined)
+  if (!readPage && !searched) {
+    if (webError) throw webError
+    if (calls.some(call => call.tool === "page" && call.error && REJECTED_PAGE_ERRORS.includes(call.error))) throw blocked()
+    throw incomplete()
+  }
+  if (!page.text.trim()) throw webError ?? incomplete()
   const fromPage = readPage && !searched
-  const sourceSite = fromPage ? undefined : siteOf(page.sources?.find(source => !source.url.includes(siteOf(url) ?? "\u0000"))?.url ?? page.sources?.[0]?.url)
+  const sources = citedSources(page.sources)
 
   const { data } = await withAi("extract", () =>
     ai.send<Extracted>({
       system: EXTRACT_SYSTEM,
-      text: `Ссылка: ${url}\n\nЧто нашлось на странице:\n${page.text}`,
+      text: `Ссылка: ${url}\n\nЧто удалось найти:\n${page.text}`,
       maxTokens: 600,
     }),
   )
   const found = toDraft(data, "link", url)
-  if (!found) throw notFound(fromPage ? "на странице. Пришлите скриншот характеристик" : "ни на странице, ни в поиске. Пришлите скриншот характеристик")
-  return fromPage
-    ? found
-    : {
-        ...found,
-        confidence: Math.min(found.confidence, SEARCH_CONFIDENCE_CAP),
-        foundWhere: `не со страницы магазина, по поиску${sourceSite ? ` (${sourceSite})` : ""}: ${found.foundWhere}`.slice(0, 200),
-      }
+  if (!found) throw webError ?? notFound(fromPage ? "на странице. Пришлите скриншот характеристик" : "по ссылке. Пришлите скриншот характеристик")
+  const context = readPage ? "карточка и поиск" : "не со страницы магазина, по поиску"
+  return {
+    ...found,
+    ...(sources.length ? { sources } : {}),
+    confidence: fromPage ? found.confidence : Math.min(found.confidence, SEARCH_CONFIDENCE_CAP),
+    foundWhere: fromPage ? found.foundWhere : `${context}: ${found.foundWhere}`.slice(0, 200),
+  }
 }
 
 export async function fromPhoto(photo: File): Promise<ProductDraft> {

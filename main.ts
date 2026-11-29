@@ -5,34 +5,54 @@ import { homeScreen } from "./src/screens/home"
 import { resultScreen } from "./src/screens/result"
 import { toggleTheme } from "./src/shared/ui"
 import { session, startSession } from "./src/shared/session"
-import type { Product } from "./src/shared/types"
+import type { Opening, Product, Verdict } from "./src/shared/types"
 import { addScreen, type InputSource } from "./src/screens/add"
 import { historyScreen, savedScreen } from "./src/screens/history"
 
 const HOME_INDEX = 0
 const home = () => Router.pop(HOME_INDEX)
 const back = () => Router.pop()
+const savedDimension = (value?: number) => value === undefined ? "" : String(value)
 
 const showDims = (product: Product | null, dimsIndex = 1, source?: InputSource) => {
   const draft = newPlanDraft()
   const editProduct = () => Router.pop(dimsIndex)
-  const manualPlan = () => Router.push(planScreen(draft, () =>
-    Router.push(resultScreen(editProduct, home, back)), back))
+  const completePlan = (opening: Opening, verdict: Verdict) => {
+    session.opening = opening
+    session.verdict = verdict
+    if (opening.method !== "ar") session.photo = null
+  }
+  const manualPlan = (item: Product) => Router.push(planScreen(draft, item, (opening, verdict) => {
+    completePlan(opening, verdict)
+    Router.push(resultScreen(editProduct, home, back))
+  }, back))
   const showPlan = (item: Product) => {
     startSession(item)
-    manualPlan()
+    manualPlan(item)
   }
   const editMeasuredOpening = () => {
-    if (session.opening) {
-      draft.kind = session.opening.kind
-      draft[session.opening.kind].width = String(session.opening.width)
+    const { product: item, opening: measured } = session
+    if (!item || !measured) return
+    const editDraft = {
+      ...draft,
+      kind: measured.kind,
+      [measured.kind]: {
+        width: String(measured.width),
+        depth: savedDimension(measured.depth),
+        height: savedDimension(measured.height),
+      },
     }
-    manualPlan()
+    Router.push(planScreen(editDraft, item, (opening, verdict) => {
+      completePlan(opening, verdict)
+      Object.assign(draft, editDraft)
+      Router.pop(dimsIndex, { transition: "none" })
+      Router.push(resultScreen(editProduct, home, editMeasuredOpening), { transition: "none" })
+    }, back, measured))
   }
-  const showFit = (item: Product) => {
-    startSession(item)
-    openFit({ onDone: () => Router.replace(resultScreen(editProduct, home, editMeasuredOpening)), onNoAr: manualPlan })
-  }
+  const showFit = (item: Product) => openFit(item, {
+    onDone: () => Router.replace(resultScreen(editProduct, home, editMeasuredOpening)),
+    onNoAr: () => manualPlan(item),
+  })
   Router.push(dimsScreen(product, showFit, showPlan, back, source))
 }
 

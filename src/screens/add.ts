@@ -60,6 +60,8 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
       if (ticket !== request || Router.current !== page) return
       if (error instanceof RpcError && error.status === 0) {
         status.text = "Нет связи с сервером. Попробуйте ещё раз или введите размеры вручную."
+      } else if (source.image && error instanceof RpcError && error.status === 413) {
+        status.text = "Файл слишком большой. Выберите изображение до 10 МБ или введите размеры вручную."
       } else {
         status.text = error instanceof RpcError && [400, 402, 422, 429, 502, 503].includes(error.status)
           ? error.message

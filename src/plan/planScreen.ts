@@ -1,7 +1,6 @@
 import { fitProduct, sizeThrough } from "../logic/fit"
 import { backHeading } from "../screens/collectionUi"
-import { session } from "../shared/session"
-import type { Opening } from "../shared/types"
+import type { Opening, Product, Verdict } from "../shared/types"
 import { colors, pageStyle, describeVerdict, primaryButton, sizeText, verdictColor } from "../shared/ui"
 import { createPlanCanvas, drawPlan } from "./planCanvas"
 
@@ -44,8 +43,8 @@ export const newPlanDraft = () => ({
   door: { width: "", depth: "", height: "" },
 })
 
-export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () => void, back: () => void) => {
-  const product = session.product!
+export const planScreen = (draft: ReturnType<typeof newPlanDraft>, product: Product,
+  onDone: (opening: Opening, verdict: Verdict) => void, back: () => void, measured?: Opening) => {
   const canvas = createPlanCanvas()
 
   const verdictText = UIText(EMPTY_TEXT).style({ fontSize: 20, fontWeight: 700, color: colors.ink }).named("plan-verdict")
@@ -53,23 +52,30 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
   const productLabel = UIText("").style({ fontSize: 15, color: colors.muted }).named("plan-kind")
 
   let inputError: string | null = null
+  let opening: Opening | null = null
+  let result: Verdict | null = null
+  const packedForDoor = () => draft.kind === "door" ? product.packed : undefined
+  const drawUnmeasured = () => {
+    const packed = packedForDoor()
+    drawPlan(canvas, packed ?? product.size, null, null, !!packed)
+  }
 
   const showError = (message: string) => {
-    session.opening = null
-    session.verdict = null
+    opening = null
+    result = null
     verdictText.text = message
     verdictText.style({ color: colors.bad })
     noteText.text = ""
-    drawPlan(canvas, product.size, null, null)
+    drawUnmeasured()
   }
 
   const showEmpty = () => {
-    session.opening = null
-    session.verdict = null
+    opening = null
+    result = null
     verdictText.text = EMPTY_TEXT
     verdictText.style({ color: colors.ink })
     noteText.text = ""
-    drawPlan(canvas, product.size, null, null)
+    drawUnmeasured()
   }
 
   const recalc = () => {
@@ -86,21 +92,19 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
       showEmpty()
       return
     }
-    const opening: Opening = {
+    opening = {
       kind: draft.kind,
-      method: "manual",
+      method: measured?.method === "ar" && measured.kind === draft.kind && measured.width === width.value ? "ar" : "manual",
       width: width.value,
       depth: depth.value,
       height: height.value,
     }
-    const result = fitProduct(product, opening)
-    session.opening = opening
-    session.verdict = result
+    result = fitProduct(product, opening)
     const description = describeVerdict(result, opening, product)
     verdictText.text = description.title
     verdictText.style({ color: verdictColor(result.fits) })
     noteText.text = [description.note, description.details].filter(Boolean).join("\n")
-    drawPlan(canvas, sizeThrough(product, opening), opening, result)
+    drawPlan(canvas, sizeThrough(product, opening), opening, result, !!packedForDoor())
   }
 
   const widthInput = numberInput("Ширина, см", "plan-width", recalc)
@@ -146,17 +150,17 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
   }
 
   const done = () => {
-    if (!session.verdict) {
+    if (!opening || !result) {
       toast(inputError ?? "Сначала введите ширину ниши или проёма.")
       return
     }
-    onDone()
+    onDone(opening, result)
   }
 
   displayKind()
   return UIScreen(
     UIScrollable(
-      backHeading("Схема сверху", "plan-back", back),
+      backHeading("Схема примерки", "plan-back", back),
       productLabel,
       UIRow(niche.button, door.button).style({ gap: 4, padding: 3, backgroundColor: colors.card, borderRadius: 23 }),
       UIRow(column("Ширина, см", widthInput), depthField, column("Высота, см", heightInput)).style({ gap: 8 }),

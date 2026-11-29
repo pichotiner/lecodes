@@ -81,7 +81,7 @@ with TemporaryDirectory() as tmp:
         d.text((60,70), "Влезет?   /   Ручная примерка", font=font(25), fill=MUTED)
         d.text((58,195), title, font=font(49,True), fill=INK)
         d.multiline_text((60,305), "\n".join(lines), font=font(29), fill=INK, spacing=15)
-        d.text((60,625), f"{i+1} / 7     •     Демонстрация интерфейса", font=font(22), fill=MUTED)
+        d.text((60,625), f"{i+1} / 7     •     Кадры автотеста", font=font(22), fill=MUTED)
         d.rectangle((60,595,752,598), fill="#313638")
         d.rectangle((60,595,60+(i+1)*99,598), fill=BLUE)
         im.thumbnail((302,655),Image.Resampling.LANCZOS)

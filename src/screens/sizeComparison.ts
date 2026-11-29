@@ -29,13 +29,18 @@ export const sizeComparison = (product: Product, opening: Opening, verdict?: Ver
     })
   )).style({ paddingVertical: 5, borderBottomWidth: 1, borderColor: colors.line })
   const packed = opening.kind === "door" && product.packed
-  table.append(copy("Сравнение размеров, см", 16, true))
+  const tilted = verdict?.tiltDeg !== undefined
+  table.append(copy(tilted ? "Проекция в дверном проёме, см" : "Сравнение размеров, см", 16, true))
   table.append(row(["", packed ? "Упаковка" : "Вещь", opening.kind === "door" ? "Дверь" : "Ниша", "Разница"], true))
   for (const [axis, label] of axes) {
     const available = opening[axis]
     if (available === undefined || (opening.kind === "door" && axis === "depth")) continue
-    const gap = Math.round((available - placement[axis]) * 10) / 10
-    table.append(row([label, formatCm(placement[axis]), formatCm(available), (gap > 0 ? "+" : "") + formatCm(gap)]))
+    const rawGap = Number((available - placement[axis]).toFixed(10))
+    const gap = Math.round(rawGap * 10) / 10
+    const difference = gap === 0 && rawGap !== 0 ? (rawGap < 0 ? "−< 0,1" : "+< 0,1")
+      : (gap > 0 ? "+" : "") + formatCm(gap)
+    const needed = tilted ? Number(placement[axis].toFixed(2)) : placement[axis]
+    table.append(row([label, formatCm(needed), formatCm(available), difference]))
   }
   return table
 }

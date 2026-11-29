@@ -44,7 +44,7 @@ for (const [name, version] of [["old", { rulesVersion: 0 }], ["unversioned", {}]
       upsert,
     }
     const send = mock.fn(async ({ tools }) => tools
-      ? { text: "Комод Ш×Г×В 120×42×78 см", calls: [{ tool: "page", result: { url } }] }
+      ? { stop: "end", text: "Комод Ш×Г×В 120×42×78 см", calls: [{ tool: "page", result: { url } }] }
       : { data: extracted })
     globalThis.ai = { webFetch: () => ({}), webSearch: () => ({}), send }
     try {

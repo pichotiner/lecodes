@@ -1,0 +1,22 @@
+{
+  "name": "manual-package",
+  "steps": [
+    { "tap": "home-manual", "expect": { "text": "Добавить упаковку" } },
+    { "type": "dims-width", "text": "120" },
+    { "type": "dims-depth", "text": "42" },
+    { "type": "dims-height", "text": "78" },
+    { "tap": "dims-packed-edit" },
+    { "type": "packed-width", "text": "135" },
+    { "type": "packed-depth", "text": "60" },
+    { "type": "packed-height", "text": "85" },
+    { "tap": "dims-packed-apply", "expect": { "text": "В упаковке: 135 × 60 × 85 см" } },
+    { "tap": "dims-plan", "expect": { "screen": "plan" } },
+    { "tap": "plan-door", "expect": { "text": "в упаковке 135 × 60 × 85 см" } },
+    { "type": "plan-width", "text": "50" },
+    { "type": "plan-height", "text": "200" },
+    { "tap": "plan-done", "expect": { "text": "Проём 50 − упаковка 60 = -10 см" } },
+    { "tap": "result-again", "expect": { "screen": "dims", "text": "В упаковке: 135 × 60 × 85 см" } },
+    { "tap": "dims-packed-remove", "expect": { "text": "Добавить упаковку" } },
+    { "tap": "dims-plan", "expect": { "screen": "plan", "text": "Минимальный запас 8 см" } }
+  ]
+}
