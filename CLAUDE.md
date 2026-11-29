@@ -2,6 +2,12 @@
 
 Сначала прочитай docs/CONTEXT.md: что за продукт, кто за какую папку отвечает и какие правила в команде.
 
+## Перед любой работой — для всех агентов
+
+1. Прочитай [team.md](team.md): там открытые вопросы и блокеры команды. Если запись касается твоей задачи, учитывай её.
+2. Спроси человека, в какой роли ты работаешь: Тимофей, Андрей или Филипп. Если роль уже названа в его сообщении, не переспрашивай. Меняй только зону этой роли из таблицы в docs/CONTEXT.md.
+3. Если работа упирается в другого человека (нет доступа, нужно решение, чужая зона), допиши это в team.md по образцу в начале файла и скажи человеку.
+
 Guidance for AI assistants working in this folder. Human docs: README.md. The whole SDK is
 available as globals (`UIScreen`, `UIText`, `Scene2D`, …) — no SDK imports. `main.ts` is
 the entry point; split code into other `.ts` files and import them (relative imports only) —
