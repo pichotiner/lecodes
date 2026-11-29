@@ -16,6 +16,11 @@ const { fromLink } = await import(endpoint)
 hooks.deregister()
 const { db } = await import(stub)
 
+globalThis.request = { session: 1 }
+globalThis.ordered = async (key, run) => run()
+db.failedLink = { where: () => ({ first: async () => null }), upsert: async () => ({ id: 1 }) }
+db.recognition = { where: () => ({ count: async () => 0, deleteMany: async () => 0 }), insert: async () => ({ id: 1 }) }
+
 const url = "https://shop.example/dresser"
 const extracted = {
   found: true, title: "Комод", category: "other",
