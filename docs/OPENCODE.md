@@ -32,7 +32,8 @@ git pull --ff-only
 ## LeCodes
 
 - Проект на платформе: `vlezet`, https://le.codes/app/projects/4yiov6lr.
-- В LeCodes отправляет и публикует только Тимофей, из `main`. Не запускай `lecodes push` и `lecodes publish` сам.
+- По поручению Тимофея агент в его роли выполняет `lecodes push` из чистой копии актуального `main`. Перед отправкой проверь `lecodes status`: копия должна быть связана с `vlezet`, а список изменений не должен содержать временных файлов или неожиданных правок и удалений. При конфликте с версией на платформе остановись и сообщи Тимофею.
+- `lecodes publish` — отдельная операция, её выполняет Тимофей.
 - Если нет `.lecodes/manifest.json` (`lecodes status` пишет «Not inside a lecodes project»), подключи папку к существующему проекту: `lecodes link --project https://le.codes/app/projects/4yiov6lr`. Без `--project` создастся второй проект.
 - Нет `.lecodes/types/` — запусти `lecodes update`. Папку `.lecodes/` не коммить.
 
