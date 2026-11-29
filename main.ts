@@ -24,7 +24,7 @@ const showDims = (product: Product | null, dimsIndex = 1, source?: InputSource) 
   }
   const showFit = (item: Product) => {
     startSession(item)
-    openFit({ onDone: () => Router.push(resultScreen(editProduct, home)), onNoAr: manualPlan })
+    openFit({ onDone: () => Router.replace(resultScreen(editProduct, home)), onNoAr: manualPlan })
   }
   Router.push(dimsScreen(product, showFit, showPlan, back, source))
 }
