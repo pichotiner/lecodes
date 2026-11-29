@@ -27,7 +27,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
   const saveStatus = copy("", 15).named("result-save-status").style({ display: "none" })
   const attempts = attemptsByProduct.get(product) ?? new Map<string, SaveAttempt>()
   attemptsByProduct.set(product, attempts)
-  const saveKey = () => JSON.stringify(opening ? [opening.kind, opening.width, opening.depth, opening.height] : null)
+  const saveKey = () => JSON.stringify(opening ? [opening.kind, opening.method, opening.width, opening.depth, opening.height] : null)
   const wasSaved = () => attempts.get(saveKey())?.savedMessage !== undefined
   let saving = false
   let photoTooLarge = false
