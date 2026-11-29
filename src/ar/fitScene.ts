@@ -61,6 +61,7 @@ export const openFit = async (handlers: FitHandlers) => {
 
   const startMeasure = (kind: Opening["kind"]) => {
     measuringKind = kind
+    session.opening = null
     controls.remove()
     measure.start()
     measured.text = ""
@@ -78,7 +79,10 @@ export const openFit = async (handlers: FitHandlers) => {
   }
 
   const finish = async () => {
-    measure.stop()
+    if (measure.active) {
+      toast("Отметьте оба края, чтобы завершить замер.")
+      return
+    }
     try {
       session.photo = await scene.capture()
     } catch {

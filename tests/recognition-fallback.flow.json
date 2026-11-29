@@ -1,0 +1,23 @@
+{
+  "name": "recognition-fallback",
+  "steps": [
+    { "tap": "home-add" },
+    { "type": "add-url", "text": "Комод https://shop.example/dresser" },
+    { "tap": "add-link", "expect": { "screen": "add", "text": "ИИ сейчас недоступен. Введите размеры вручную или выберите пример." } },
+    { "tap": "add-manual", "expect": { "screen": "dims", "text": "https://shop.example/dresser", "notNode": "dims-confidence" } },
+    { "type": "dims-title", "text": "Комод" },
+    { "type": "dims-width", "text": "120" },
+    { "type": "dims-depth", "text": "42" },
+    { "type": "dims-height", "text": "78" },
+    { "tap": "dims-plan", "expect": { "screen": "plan" } },
+    { "type": "plan-width", "text": "126" },
+    { "tap": "plan-done", "expect": { "screen": "result", "text": "Общий запас 6 см по ширине" } },
+    { "tap": "result-home" },
+    { "tap": "home-add" },
+    { "tap": "add-photo", "pick": { "name": "notes.txt", "text": "120 x 42 x 78" },
+      "expect": { "screen": "add", "text": "Нужна картинка: скриншот или фото карточки товара. Введите размеры вручную или выберите пример." } },
+    { "tap": "add-photo", "pick": { "name": "card.png", "width": 96, "height": 96 },
+      "expect": { "screen": "add", "text": "ИИ сейчас недоступен. Введите размеры вручную или выберите пример." } },
+    { "tap": "add-manual", "expect": { "screen": "dims", "notNode": "dims-confidence" } }
+  ]
+}

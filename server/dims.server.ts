@@ -16,7 +16,9 @@ type Extracted = {
 }
 
 const MAX_CM = 1000
+const MIN_CM = 0.1
 const MAX_URL_LENGTH = 2000
+const RULES_VERSION = 1
 const TRACKING_PARAMS = /^(utm_.*|gclid|yclid|fbclid|ysclid|_openstat|from|asb|asb2|at|sh)$/i
 
 type WebUrl = { hash: string; searchParams: { keys(): Iterable<string>; delete(key: string): void }; toString(): string }
@@ -28,8 +30,9 @@ const RULES = [
   "Размеры товара — в сантиметрах. Миллиметры раздели на 10, метры умножь на 100.",
   "widthCm — ширина, слева направо, если смотреть на товар спереди. У дивана это длина. depthCm — глубина, спереди назад. heightCm — высота от пола до верха.",
   "Если на странице «Ш×Г×В», «Д×Ш×В» или похожее, разложи стороны по смыслу, а не по порядку.",
+  "Бери габариты товара в собранном виде. Не подставляй размеры спального места, ниши для установки, диагональ или размеры упаковки вместо размеров товара.",
   "Телевизор: размеры без подставки. Холодильник и стиральная машина: размеры корпуса без ручек, если есть оба варианта.",
-  "packed*Cm — размеры в упаковке, только если они явно указаны. Иначе null.",
+  "packed*Cm — три габарита одной упаковки, только если все явно указаны для одного места. Если товар в нескольких коробках или одного размера нет, все packed*Cm = null.",
   "Не придумывай: размер, которого нет, — null, и тогда found = false.",
   "category — sofa, wardrobe, fridge, washer, armchair, tv или other.",
   "confidence от 0 до 1: насколько ты уверен в трёх основных размерах.",
@@ -85,19 +88,19 @@ async function withAi<T>(run: () => Promise<T>): Promise<T> {
 
 function cleanUrl(link: string): string {
   const match = link.match(/https?:\/\/[^\s<>\u0022\u0027«»]+/i)
-  if (!match) throw userError(400, "Это не похоже на ссылку на товар. Скопируйте её из магазина целиком.")
+  if (!match) throw userError(400, `Это не похоже на ссылку на товар. Скопируйте её из магазина целиком. ${MANUAL}`)
   let url: WebUrl
   try {
     url = new WebUrl(match[0])
   } catch {
-    throw userError(400, "Ссылка не открывается. Скопируйте её из магазина целиком.")
+    throw userError(400, `Ссылка не открывается. Скопируйте её из магазина целиком. ${MANUAL}`)
   }
   url.hash = ""
   for (const key of [...url.searchParams.keys()]) {
     if (TRACKING_PARAMS.test(key)) url.searchParams.delete(key)
   }
   const clean = url.toString()
-  if (clean.length > MAX_URL_LENGTH) throw userError(400, "Ссылка слишком длинная.")
+  if (clean.length > MAX_URL_LENGTH) throw userError(400, `Ссылка слишком длинная. ${MANUAL}`)
   return clean
 }
 
@@ -111,7 +114,7 @@ function siteOf(link: string | undefined): string | undefined {
 }
 
 function toCm(value: number | null): number | undefined {
-  if (value === null || !Number.isFinite(value) || value <= 0 || value > MAX_CM) return undefined
+  if (value === null || !Number.isFinite(value) || value < MIN_CM || value > MAX_CM) return undefined
   return Math.round(value * 10) / 10
 }
 
@@ -141,7 +144,7 @@ function toDraft(data: Extracted, source: "link" | "photo", url?: string): Produ
 export async function fromLink(link: string): Promise<ProductDraft> {
   const url = cleanUrl(link)
   const cached = await db.cachedProduct.where({ url }).first()
-  if (cached) return cached.draft
+  if (cached?.rulesVersion === RULES_VERSION) return cached.draft
 
   const page = await withAi(() =>
     ai.send({
@@ -176,12 +179,12 @@ export async function fromLink(link: string): Promise<ProductDraft> {
         foundWhere: `не со страницы магазина, по поиску${sourceSite ? ` (${sourceSite})` : ""}: ${found.foundWhere}`.slice(0, 200),
       }
 
-  await db.cachedProduct.upsert({ url }, { draft })
+  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION })
   return draft
 }
 
 export async function fromPhoto(photo: File): Promise<ProductDraft> {
-  if (!photo.type.startsWith("image/")) throw userError(400, "Нужна картинка: скриншот или фото карточки товара.")
+  if (!photo.type.startsWith("image/")) throw userError(400, `Нужна картинка: скриншот или фото карточки товара. ${MANUAL}`)
 
   const { data } = await withAi(() =>
     ai.send<Extracted>({
