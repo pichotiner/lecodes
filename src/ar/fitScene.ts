@@ -47,7 +47,7 @@ export const openFit = async (handlers: FitHandlers) => {
   const measure = createMeasure(
     scene,
     count => {
-      if (count === 1) hint.text = "Теперь нажмите на второй край."
+      if (count === 1) hint.text = "Теперь нажмите на пол у второго края."
     },
     centimeters => {
       session.opening = { kind: measuringKind, width: centimeters, method: "ar" }
@@ -65,7 +65,7 @@ export const openFit = async (handlers: FitHandlers) => {
     controls.remove()
     measure.start()
     measured.text = ""
-    hint.text = kind === "door" ? "Нажмите на левый край дверного проёма." : "Нажмите на левый край ниши."
+    hint.text = kind === "door" ? "Нажмите на пол у левого края дверного проёма." : "Нажмите на пол у левого края ниши."
   }
 
   const placeInFront = () => {
@@ -80,8 +80,8 @@ export const openFit = async (handlers: FitHandlers) => {
 
   const finish = async () => {
     if (measure.active) {
-      toast("Отметьте оба края, чтобы завершить замер.")
-      return
+      measure.stop()
+      measure.clear()
     }
     try {
       session.photo = await scene.capture()
