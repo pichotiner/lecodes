@@ -5,6 +5,7 @@ const SIZE = 320
 const HEIGHT = 170
 const PAD = 28
 const WALL = 4
+const LABEL_MARGIN = 4
 
 export const createPlanCanvas = () => new Canvas(SIZE, HEIGHT, { pixelRatio: 2 })
 
@@ -46,11 +47,20 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   canvas.fillStyle = productColor(result)
   canvas.fillRect((SIZE - productWidth * scale) / 2, top, productWidth * scale, productDepth * scale)
 
-  canvas.fillStyle = "#101d25"
   canvas.font = "14px sans-serif"
   canvas.textAlign = "center"
   canvas.textBaseline = "middle"
-  canvas.fillText(`Вещь · ${productWidth} × ${productDepth} см`, SIZE / 2, top + (productDepth * scale) / 2)
+  const fullLabel = `Вещь · ${productWidth} × ${productDepth} см`
+  const shortLabel = `${productWidth} × ${productDepth}`
+  const roomInside = productWidth * scale - LABEL_MARGIN * 2
+  const fits = (text: string) => canvas.measureText(text).width <= roomInside
+  if (fits(fullLabel) || fits(shortLabel)) {
+    canvas.fillStyle = "#101d25"
+    canvas.fillText(fits(fullLabel) ? fullLabel : shortLabel, SIZE / 2, top + (productDepth * scale) / 2)
+  } else {
+    canvas.fillStyle = colors.ink
+    canvas.fillText(fullLabel, SIZE / 2, top - WALL - 10)
+  }
   if (opening) {
     const what = opening.kind === "door" ? "Проём" : "Ниша"
     const depth = opening.depth === undefined ? "" : ` × ${opening.depth}`

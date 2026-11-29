@@ -180,12 +180,14 @@ export const openFit = async (handlers: FitHandlers) => {
     leave()
   })
 
+  const screenBeforeCamera = Router.current
   try {
     await Router.push(scene)
   } catch {
     if (left) return
     forget()
     scene.close()
+    if (Router.current !== screenBeforeCamera) return
     toast("Не получилось включить камеру для примерки. Открываю схему.")
     handlers.onNoAr()
   }
