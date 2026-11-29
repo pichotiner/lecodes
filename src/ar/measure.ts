@@ -67,9 +67,9 @@ export const createMeasure = (
 
   scene.addEventListener("click", async ev => {
     if (!active) return
-    const hits = await scene.hitTest(ev.clientX, ev.clientY)
+    const hits = await scene.hitTest(ev.clientX, ev.clientY, "any")
     if (hits.length === 0) {
-      toast("Не вижу поверхность. Поводите телефоном и нажмите ещё раз.")
+      toast("Не вижу поверхность. Нажмите на пол у края проёма или поводите телефоном.")
       return
     }
     const p = hits[0].pose.position
