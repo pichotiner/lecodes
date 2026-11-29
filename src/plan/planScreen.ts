@@ -1,4 +1,4 @@
-import { verdict } from "../logic/fit"
+import { fitProduct, sizeThrough } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
 import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
@@ -58,14 +58,14 @@ export const planScreen = (onDone: () => void) => {
       depth: kind === "niche" ? toNumber(depthInput.value) : undefined,
       height: toNumber(heightInput.value),
     }
-    const result = verdict(product.size, opening)
+    const result = fitProduct(product, opening)
     session.opening = opening
     session.verdict = result
     const description = describeVerdict(result, opening)
     verdictText.text = description.title
     verdictText.style({ color: verdictColor(result.fits) })
     noteText.text = description.note
-    drawPlan(canvas, product.size, opening, result)
+    drawPlan(canvas, sizeThrough(product, opening), opening, result)
   }
 
   const widthInput = numberInput("Ширина, см", "plan-width", recalc)
@@ -75,6 +75,7 @@ export const planScreen = (onDone: () => void) => {
   const switchKind = () => {
     kind = kind === "niche" ? "door" : "niche"
     kindLabel.text = kind === "niche" ? "Куда ставим: ниша" : "Проверяем: дверной проём"
+    if (kind === "door" && product.packed) kindLabel.text += ` · в упаковке ${sizeText(product.packed)}`
     recalc()
   }
 

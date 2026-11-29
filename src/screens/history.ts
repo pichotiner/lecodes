@@ -69,6 +69,7 @@ export const savedScreen = (e: Fitting, again: () => void, history: () => void) 
     e.photoId ? UIImage(e.photoId).named("saved-photo").style({ width: "100%", height: 190, borderRadius: 10, objectFit: "contain" }) : plate(e.product.size,o,e.verdict),
     UIColumn(copy(result?.title ?? "Без замера", 21, true), copy(result?.note ?? "Сохранены только размеры вещи.")).style(groupStyle),
     UIColumn(copy("Размеры вещи", 17, true), copy("Ширина × глубина × высота", 14), copy(sizeText(e.product.size), 19, true),
+      ...(o?.kind === "door" && e.product.packed ? [copy(`В упаковке: ${sizeText(e.product.packed)}`, 15)] : []),
       ...(e.product.url ? [copy(e.product.url, 14)] : [])).style(groupStyle),
     ...(o ? [UIColumn(copy(o.kind === "door" ? "Дверной проём" : "Ниша", 17, true), copy([
       `Ширина ${o.width} см`, o.depth !== undefined && `глубина ${o.depth} см`, o.height !== undefined && `высота ${o.height} см`,

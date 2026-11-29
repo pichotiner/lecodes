@@ -8,6 +8,7 @@ const CachedProduct = model({
 
 const Fitting = model({
   device: t.int().index(),
+  saveKey: t.string().optional().unique(),
   product: t.json<Product>(),
   opening: t.json<Opening>().optional(),
   verdict: t.json<Verdict>().optional(),

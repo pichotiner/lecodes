@@ -1,3 +1,4 @@
+import { sizeThrough } from "../logic/fit"
 import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
 import { plate, divider } from "../shared/plate"
@@ -11,6 +12,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
 
   const photo = session.photo
   const saveStatus = copy("", 15).named("result-save-status").style({ display: "none" })
+  const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
   let saving = false
   const saveButton = primaryButton("Сохранить в историю", "result-save", async () => {
     if (saving) return
@@ -19,7 +21,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
     saveStatus.text = "Сохраняем примерку…"
     saveStatus.style({ display: "flex" })
     try {
-      const fitting = { product, opening, verdict: result }
+      const fitting = { requestId, product, opening, verdict: result }
       if (photo) await save(fitting, photo)
       else await save(fitting)
       saveStatus.text = "Примерка сохранена в истории"
@@ -48,13 +50,14 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
   return UIScreen(
     UIScrollable(
       heading(product.title),
-      plate(product.size, opening, result),
+      plate(opening ? sizeThrough(product, opening) : product.size, opening, result),
       UIRow(headline.named("result-title"),
         ...(result ? [copy(`${Math.abs(result.gapCm)} см`, 27, true).style({ color: verdictColor(result.fits) })] : [])
       ).style({ flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center" }),
       UIText(note).style({ fontSize: 17, color: colors.ink }).named("result-note"),
       divider(),
       UIText(`Вещь: ${sizeText(product.size)}`).style({ fontSize: 15, color: colors.muted }),
+      ...(opening?.kind === "door" && product.packed ? [copy(`В упаковке: ${sizeText(product.packed)}`, 15)] : []),
       ...(openingText ? [UIText(openingText).style({ fontSize: 15, color: colors.muted })] : []),
       ...(photo ? [UIImage(photo).style({ height: 320, borderRadius: 16 })] : []),
       UIText("Телефон мерит с погрешностью 1–3 см. Если запас маленький, перемерьте рулеткой.").style({

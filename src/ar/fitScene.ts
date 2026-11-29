@@ -1,4 +1,4 @@
-import { verdict } from "../logic/fit"
+import { fitProduct } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
 import { sizeText } from "../shared/ui"
@@ -84,7 +84,7 @@ export const openFit = async (handlers: FitHandlers) => {
     } catch {
       session.photo = null
     }
-    session.verdict = session.opening ? verdict(product.size, session.opening) : null
+    session.verdict = session.opening ? fitProduct(product, session.opening) : null
     handlers.onDone()
   }
 

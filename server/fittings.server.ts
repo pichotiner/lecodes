@@ -1,7 +1,7 @@
 import type { Fitting, Opening, Product, Verdict } from "../src/shared/types"
 import { db } from "./db.server"
 
-export type NewFitting = { product: Product; opening?: Opening | null; verdict?: Verdict | null }
+export type NewFitting = { requestId?: string; product: Product; opening?: Opening | null; verdict?: Verdict | null }
 
 const HISTORY_LIMIT = 50
 const MAX_CM = 1000
@@ -45,17 +45,25 @@ function toFitting(row: FittingRow): Fitting {
 
 export async function save(fitting: NewFitting, photo?: File): Promise<Fitting> {
   checkProduct(fitting.product)
-  const row = await db.fitting.insert(
-    {
-      device: callerDevice(),
+  const device = callerDevice()
+  const saveKey = fitting.requestId ? `${device}:${fitting.requestId}` : undefined
+  try {
+    const row = await db.fitting.insert({
+      device,
+      ...(saveKey ? { saveKey } : {}),
       product: fitting.product,
       opening: fitting.opening ?? null,
       verdict: fitting.verdict ?? null,
       photo: photo ?? null,
-    },
-    { select: { id: true, product: true, opening: true, verdict: true, photo: true, createdAt: true } },
-  )
-  return toFitting(row as FittingRow)
+    }, { select: { id: true, product: true, opening: true, verdict: true, photo: true, createdAt: true } })
+    return toFitting(row as FittingRow)
+  } catch (error) {
+    if (saveKey) {
+      const saved = await db.fitting.where({ device, saveKey }).first()
+      if (saved) return toFitting(saved as FittingRow)
+    }
+    throw error
+  }
 }
 
 export async function list(): Promise<Fitting[]> {

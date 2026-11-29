@@ -40,9 +40,18 @@ export const addScreen = (next: (source?: InputSource) => void) => {
     borderWidth: 1, borderColor: palette.edge, color: palette.ink, backgroundColor: palette.bg }).named("add-url")
   const linkHelp = "Найдём размеры по ссылке. На следующем шаге их можно проверить и исправить."
   const hint = copy(linkHelp, 14)
+  const currentUrl = () => link.value.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
+  link.onChange(() => {
+    if (fallback) {
+      ++request
+      pending = false
+      fallback = undefined
+      status.style({ display: "none" })
+    }
+  })
   const useLink = () => {
-    const url = link.value.trim()
-    if (!/https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)) {
+    const url = currentUrl()
+    if (!url) {
       hint.text = "Вставьте полную ссылку на товар, начиная с https://."
       hint.style({ color: "#FFC0B8" })
       return
@@ -69,7 +78,8 @@ export const addScreen = (next: (source?: InputSource) => void) => {
       ++request
       pending = false
       status.style({ display: "none" })
-      next(fallback)
+      const url = currentUrl()
+      next(fallback ?? (url ? { url } : undefined))
     }),
   ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle).named("add").onClose(() => {
     ++request
