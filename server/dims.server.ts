@@ -59,6 +59,14 @@ const SEARCH_FIRST_SYSTEM = [
 
 const SEARCH_FIRST_SITES = ["lemanapro.ru", "mvideo.ru", "dns-shop.ru"]
 
+const FAILED_LINK_TTL_MS = 10 * 60 * 1000
+
+const REMEMBERED_FAILURES = [422, 502]
+
+const RECOGNITIONS_PER_MINUTE = 4
+
+const MINUTE_MS = 60 * 1000
+
 const SEARCH_CONFIDENCE_CAP = 0.6
 
 const TITLE_CONFIDENCE_CAP = 0.4
@@ -91,12 +99,50 @@ function humanAiError(error: unknown): unknown {
   }
 }
 
-async function withAi<T>(run: () => Promise<T>): Promise<T> {
+type Spent = { usage?: { input: number; output: number }; calls?: { tool: string }[] }
+
+async function withAi<T extends Spent>(step: string, run: () => Promise<T>): Promise<T> {
+  let reply: T
   try {
-    return await run()
+    reply = await run()
   } catch (error) {
     throw humanAiError(error)
   }
+  const tools = (reply.calls ?? []).map(call => call.tool)
+  const uses = (tool: string) => tools.filter(used => used === tool).length
+  console.log(`ai ${step}: ${reply.usage?.input ?? 0} in, ${reply.usage?.output ?? 0} out, ${uses("search")} search, ${uses("page")} page`)
+  return reply
+}
+
+function callerKey(): string | undefined {
+  if (request.session !== undefined && request.session !== null) return `device:${request.session}`
+  return request.ip ? `ip:${request.ip}` : undefined
+}
+
+async function countRecognition(): Promise<void> {
+  const caller = callerKey()
+  if (!caller) return
+  await ordered(`recognition:${caller}`, async () => {
+    const now = Date.now()
+    const recent = await db.recognition.where({ caller, createdAt: { $gt: now - MINUTE_MS } }).count()
+    if (recent >= RECOGNITIONS_PER_MINUTE) {
+      throw userError(429, `Можно искать размеры не больше ${RECOGNITIONS_PER_MINUTE} раз в минуту. Подождите немного. ${MANUAL}`)
+    }
+    await db.recognition.where({ caller, createdAt: { $lte: now - MINUTE_MS } }).deleteMany()
+    await db.recognition.insert({ caller, createdAt: now })
+  })
+}
+
+async function recentFailure(url: string): Promise<ApiError | undefined> {
+  const failed = await db.failedLink.where({ url, failedAt: { $gt: Date.now() - FAILED_LINK_TTL_MS } }).first()
+  return failed ? userError(failed.status, failed.message) : undefined
+}
+
+async function rememberFailure(url: string, error: unknown): Promise<void> {
+  if (!(error instanceof ApiError) || !REMEMBERED_FAILURES.includes(error.status)) return
+  try {
+    await db.failedLink.upsert({ url }, { status: error.status, message: error.message, failedAt: Date.now() })
+  } catch {}
 }
 
 function cleanUrl(link: string): string {
@@ -166,10 +212,25 @@ export async function fromLink(link: string): Promise<ProductDraft> {
   const url = cleanUrl(link)
   const cached = await db.cachedProduct.where({ url }).first()
   if (cached?.rulesVersion === RULES_VERSION) return cached.draft
+  const failed = await recentFailure(url)
+  if (failed) throw failed
+  await countRecognition()
 
+  let draft: ProductDraft
+  try {
+    draft = await recognizeLink(url)
+  } catch (error) {
+    await rememberFailure(url, error)
+    throw error
+  }
+  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION })
+  return draft
+}
+
+async function recognizeLink(url: string): Promise<ProductDraft> {
   const skipPage = searchFirst(url)
   const search = ai.webSearch({ maxUses: 3 })
-  const page = await withAi(() =>
+  const page = await withAi("link", () =>
     ai.send({
       system: skipPage ? SEARCH_FIRST_SYSTEM : READ_SYSTEM,
       text: `Найди габариты этого товара.\n\n${url}`,
@@ -185,7 +246,7 @@ export async function fromLink(link: string): Promise<ProductDraft> {
   const fromPage = readPage && !searched
   const sourceSite = fromPage ? undefined : siteOf(page.sources?.find(source => !source.url.includes(siteOf(url) ?? "\u0000"))?.url ?? page.sources?.[0]?.url)
 
-  const { data } = await withAi(() =>
+  const { data } = await withAi("extract", () =>
     ai.send<Extracted>({
       system: EXTRACT_SYSTEM,
       text: `Ссылка: ${url}\n\nЧто нашлось на странице:\n${page.text}`,
@@ -194,22 +255,20 @@ export async function fromLink(link: string): Promise<ProductDraft> {
   )
   const found = toDraft(data, "link", url)
   if (!found) throw notFound(fromPage ? "на странице. Пришлите скриншот характеристик" : "ни на странице, ни в поиске. Пришлите скриншот характеристик")
-  const draft = fromPage
+  return fromPage
     ? found
     : {
         ...found,
         confidence: Math.min(found.confidence, SEARCH_CONFIDENCE_CAP),
         foundWhere: `не со страницы магазина, по поиску${sourceSite ? ` (${sourceSite})` : ""}: ${found.foundWhere}`.slice(0, 200),
       }
-
-  await db.cachedProduct.upsert({ url }, { draft, rulesVersion: RULES_VERSION })
-  return draft
 }
 
 export async function fromPhoto(photo: File): Promise<ProductDraft> {
   if (!photo.type.startsWith("image/")) throw userError(400, `Нужна картинка: скриншот или фото карточки товара. ${MANUAL}`)
+  await countRecognition()
 
-  const { data } = await withAi(() =>
+  const { data } = await withAi("photo", () =>
     ai.send<Extracted>({
       system: PHOTO_SYSTEM,
       text: "Найди на картинке габариты товара.",
