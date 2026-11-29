@@ -3,6 +3,7 @@ import type { Opening, Product, ProductDraft, Verdict } from "../src/shared/type
 const CachedProduct = model({
   url: t.string().unique(),
   draft: t.json<ProductDraft>(),
+  rulesVersion: t.int().optional(),
   createdAt: t.date().default("now"),
 })
 

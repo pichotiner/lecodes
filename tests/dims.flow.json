@@ -6,8 +6,14 @@
     {
       "call": "server/dims.server.ts#fromLink",
       "as": "ann",
+      "args": ["https://["],
+      "expect": { "error": { "status": 400, "message": "Ссылка не открывается. Скопируйте её из магазина целиком. Введите размеры вручную или выберите пример." } }
+    },
+    {
+      "call": "server/dims.server.ts#fromLink",
+      "as": "ann",
       "args": ["Смотри, какой диван https://shop.example/sofa-220?utm_source=tg#reviews"],
-      "expect": { "error": { "status": 503 } }
+      "expect": { "error": { "status": 503, "message": "ИИ сейчас недоступен. Введите размеры вручную или выберите пример." } }
     }
   ]
 }
