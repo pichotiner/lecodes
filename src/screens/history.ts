@@ -41,6 +41,7 @@ export const historyScreen = (open: (e: Fitting) => void, home: () => void) => {
   const deleteEntry = async () => {
     if (!selected || pendingDeletion) return
     const { entry, local } = selected
+    ++request
     confirmDelete.hide()
     showFeedback("Удаляем примерку…")
     const removeEntry = async () => {
@@ -63,7 +64,10 @@ export const historyScreen = (open: (e: Fitting) => void, home: () => void) => {
         void load(false)
       }
     } catch {
-      if (Router.current === screen) showFeedback("Не удалось удалить примерку. Попробуйте ещё раз.")
+      if (Router.current === screen) {
+        showFeedback("Не удалось удалить примерку. Попробуйте ещё раз.")
+        void load(false)
+      }
     } finally {
       pendingDeletion = undefined
     }
