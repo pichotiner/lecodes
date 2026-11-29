@@ -2,7 +2,8 @@
   "name": "no-ar",
   "steps": [
     { "tap": "preset-fridge", "expect": { "screen": "dims", "value": { "target": "dims-width", "equals": "60" } } },
-    { "tap": "dims-fit", "expect": { "screen": "plan", "text": "Холодильник", "notNode": "fit-hint" } },
+    { "tap": "dims-fit", "expect": { "screen": "plan", "text": "Холодильник", "notNode": "fit-hint",
+      "toast": "На этом телефоне нет AR для примерки. Открываю схему: введите замер вручную." } },
     { "type": "plan-width", "text": "70", "expect": { "text": "По ширине проходит" } },
     { "tap": "plan-done", "expect": { "screen": "result", "text": "По введённым размерам", "notText": "Ширина измерена камерой" } },
     { "tap": "result-home", "expect": { "screen": "home" } }
