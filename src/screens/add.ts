@@ -17,6 +17,7 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
   const progressTrack = UIColumn(progress).style({ display: "none", height: 4, borderRadius: 2, backgroundColor: colors.line }).named("add-progress")
   const setPending = (value: boolean) => {
     pending = value
+    link.style({ pointerEvents: value ? "none" : "all" })
     linkButton.style({ opacity: value || !currentUrl() ? .55 : 1, pointerEvents: value ? "none" : "all" })
     photoButton.style({ opacity: value ? .55 : 1, pointerEvents: value ? "none" : "all" })
     progressTrack.style({ display: value ? "flex" : "none" })
@@ -41,8 +42,8 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
     fallback = source
     const ticket = ++request
     const page = Router.current
-    link.blur()
     setPending(true)
+    link.blur()
     status.text = source.image ? "Читаем изображение…" : "Проверяем ссылку…"
     status.style({ display: "flex" })
     stageTimer = setTimeout(() => {
@@ -72,6 +73,7 @@ export const addScreen = (next: (source?: InputSource) => void, back: () => void
   const hint = copy(linkHelp, 14)
   const currentUrl = () => link.value.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
   link.onChange(() => {
+    if (pending) return
     const url = currentUrl()
     if (url) {
       hint.text = linkHelp
