@@ -1,77 +1,122 @@
-import type { Product } from "../shared/types"
-import { colors, pageStyle } from "../shared/ui"
-import { action, backHeading } from "./collectionUi"
+import type { Dims, Product } from "../shared/types"
+import { colors, pageStyle, sizeText } from "../shared/ui"
+import { action, backHeading, copy, groupStyle } from "./collectionUi"
+import { dimensionField, inputField } from "./dimensionField"
 import { divider } from "../shared/plate"
 import type { InputSource } from "./add"
 
-const field = (label: string, name: string, value: string, type: "text" | "number") => {
-  const input = UIInput({
-    type,
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.control,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    fontSize: 17,
-    color: colors.ink,
-  }).named(name)
-  input.value = value
-  const error = UIText("").style({ display: "none", fontSize: 14, color: colors.bad }).named(`${name}-error`)
-  const setError = (message: string) => {
-    error.text = message
-    error.style({ display: message ? "flex" : "none" })
-    input.style({ borderColor: message ? colors.bad : colors.control })
-  }
-  input.onChange(() => setError(""))
-  const row = UIColumn(UIText(label).style({ fontSize: 13, color: colors.muted }), input, error).style({ gap: 4 })
-  return { input, row, setError }
+const readSize = (width: ReturnType<typeof dimensionField>, depth: typeof width, height: typeof width): Dims | null => {
+  const w = width.read()
+  const d = depth.read()
+  const h = height.read()
+  return w !== null && d !== null && h !== null ? { width: w, depth: d, height: h } : null
 }
-
-const toCm = (text: string) => {
-  const normalized = text.trim().replace(",", ".")
-  const value = Number(normalized)
-  return /^\d*\.?\d+$/.test(normalized) && value >= 0.1 && value <= 1000 ? Math.round(value * 10) / 10 : undefined
-}
-
-const show = (value: number | undefined) => (value === undefined ? "" : String(value))
 
 export const dimsScreen = (product: Product | null, onFit: (product: Product) => void, onPlan: (product: Product) => void, back: () => void, source?: InputSource) => {
   const draft = source?.suggested ?? product
-  const title = field("Название", "dims-title", draft?.title ?? "", "text")
-  const width = field("Ширина, см", "dims-width", show(draft?.size.width), "number")
-  const depth = field("Глубина, см", "dims-depth", show(draft?.size.depth), "number")
-  const height = field("Высота, см", "dims-height", show(draft?.size.height), "number")
+  const title = inputField("Название", "dims-title", draft?.title ?? "", "text")
+  const width = dimensionField("Ширина", "dims-width", draft?.size.width)
+  const depth = dimensionField("Глубина", "dims-depth", draft?.size.depth)
+  const height = dimensionField("Высота", "dims-height", draft?.size.height)
 
   title.input.style({ enterKey: "next" }).onSubmit(() => width.input.focus())
   width.input.style({ enterKey: "next" }).onSubmit(() => depth.input.focus())
   depth.input.style({ enterKey: "next" }).onSubmit(() => height.input.focus())
   height.input.style({ enterKey: "done" }).onSubmit(() => height.input.blur())
 
-  const read = (): Product | null => {
-    const size = { width: toCm(width.input.value), depth: toCm(depth.input.value), height: toCm(height.input.value) }
-    if (size.width === undefined || size.depth === undefined || size.height === undefined) {
-      const explain = (f: typeof width, n: number | undefined, dim: string) =>
-        f.setError(n !== undefined ? "" : f.input.value.trim() ? `${dim}: укажите число от 0,1 до 1000 см.` : `${dim}: укажите размер в сантиметрах.`)
-      explain(width, size.width, "Ширина")
-      explain(depth, size.depth, "Глубина")
-      explain(height, size.height, "Высота")
-      return null
+  let packed = draft?.packed
+  let confirmedSize = draft?.size
+  const packWidth = dimensionField("Ширина упаковки", "packed-width", packed?.width)
+  const packDepth = dimensionField("Глубина упаковки", "packed-depth", packed?.depth)
+  const packHeight = dimensionField("Высота упаковки", "packed-height", packed?.height)
+  packWidth.input.style({ enterKey: "next" }).onSubmit(() => packDepth.input.focus())
+  packDepth.input.style({ enterKey: "next" }).onSubmit(() => packHeight.input.focus())
+  packHeight.input.style({ enterKey: "done" }).onSubmit(() => packHeight.input.blur())
+
+  const packSummary = copy("", 15).named("dims-packed-size")
+  const packAction = UIText("").style({ color: colors.ink, fontSize: 15, fontWeight: 600 })
+  const setPacked = (size?: Dims) => {
+    packed = size
+    packSummary.text = size ? `В упаковке: ${sizeText(size)}` : "Без упаковки"
+    packAction.text = size ? "Изменить" : "Добавить упаковку"
+    removePack.style({ display: size ? "flex" : "none" })
+  }
+  const removePack = action("Убрать", "dims-packed-remove", () => setPacked())
+  const packEditor = UIColumn(
+    copy("Размеры упаковки", 19, true),
+    packWidth.row, packDepth.row, packHeight.row,
+    UIRow(
+      action("Применить", "dims-packed-apply", () => {
+        const size = readSize(packWidth, packDepth, packHeight)
+        if (!size) return
+        setPacked(size)
+        closePackEditor()
+      }, true),
+      action("Отмена", "dims-packed-cancel", () => closePackEditor()),
+    ).style({ gap: 8 }),
+  ).style({ display: "none", gap: 9 })
+
+  const editPack = UIButton(packAction).named("dims-packed-edit").style({
+    minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: colors.control,
+  }).onClick(() => {
+    for (const [field, value] of [[packWidth, packed?.width], [packDepth, packed?.depth], [packHeight, packed?.height]] as const) {
+      field.input.value = value === undefined ? "" : String(value)
+      field.setError("")
     }
-    return {
+    packButtons.style({ display: "none" })
+    packEditor.style({ display: "flex" })
+  })
+  const packButtons = UIRow(editPack, removePack).style({ gap: 8 })
+  const closePackEditor = () => {
+    for (const field of [packWidth, packDepth, packHeight]) field.input.blur()
+    packEditor.style({ display: "none" })
+    packButtons.style({ display: "flex" })
+  }
+  setPacked(packed)
+
+  let continueWith: ((keepPack: boolean) => void) | undefined
+  const choosePack = (keepPack: boolean) => {
+    const proceed = continueWith
+    packConfirm.hide()
+    proceed?.(keepPack)
+  }
+  const packConfirm = UIModal(
+    copy("Оставить размеры упаковки?", 19, true),
+    copy("Размеры вещи изменились. Для проверки двери используются размеры упаковки, если они указаны."),
+    action("Оставить упаковку", "dims-packed-keep", () => choosePack(true), true),
+    action("Продолжить без упаковки", "dims-packed-discard", () => choosePack(false)),
+  ).style({ left: 16, right: 16, padding: 16, gap: 9, borderRadius: 16, backgroundColor: colors.bg })
+    .onClose(() => { continueWith = undefined })
+
+  const go = (next: (product: Product) => void) => () => {
+    const size = readSize(width, depth, height)
+    if (!size) return
+    if (packEditor.style.display === "flex") {
+      const edited = readSize(packWidth, packDepth, packHeight)
+      if (!edited) return
+      setPacked(edited)
+      closePackEditor()
+    }
+    const item: Product = {
       id: product?.id ?? `manual-${Date.now()}`,
       title: title.input.value.trim() || "Моя вещь",
       category: draft?.category ?? "other",
       source: draft?.source ?? (source?.url ? "link" : source?.image ? "photo" : "manual"),
       url: draft?.url ?? source?.url,
-      packed: draft?.packed,
-      size: { width: size.width, depth: size.depth, height: size.height },
+      size,
     }
-  }
-
-  const go = (next: (product: Product) => void) => () => {
-    const product = read()
-    if (product) next(product)
+    const proceed = (keepPack: boolean) => {
+      if (!keepPack) setPacked()
+      confirmedSize = size
+      next({ ...item, packed })
+    }
+    if (packed && confirmedSize && (size.width !== confirmedSize.width || size.depth !== confirmedSize.depth || size.height !== confirmedSize.height)) {
+      for (const field of [title, width, depth, height]) field.input.blur()
+      continueWith = proceed
+      packConfirm.show()
+    } else {
+      proceed(true)
+    }
   }
 
   return UIScreen(
@@ -89,6 +134,12 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
       width.row,
       depth.row,
       height.row,
+      ...(draft?.packed ? [UIColumn(
+        packSummary,
+        copy("Учитываем упаковку при проверке дверного проёма.", 14),
+        packButtons,
+        packEditor,
+      ).style(groupStyle())] : []),
     ).style({ flexGrow: 1, flexBasis: 0, minHeight: 0, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }),
     UIColumn(
       action("Проверить без камеры", "dims-plan", go(onPlan), true),
@@ -97,4 +148,5 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
   )
     .style(pageStyle())
     .named("dims")
+    .widgets(packConfirm)
 }
