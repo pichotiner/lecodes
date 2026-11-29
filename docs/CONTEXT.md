@@ -41,7 +41,7 @@
 - `server/fittings.server.ts` — `save(fitting, photo?)`, `list()`, `remove(id)`. `fitting` — `{ product, opening?, verdict? }`, `photo` — `File` из `session.photo`. История своя у каждого устройства, последние 50, новые сверху. В `Fitting.photoId` лежит адрес снимка, его можно сразу отдавать в `UIImage`. `remove` чужой или удалённой примерки молча ничего не делает.
 - `src/ar/fitScene.ts` — `openFit({ onDone, onNoAr })`. Если AR на устройстве нет или камера не включилась, зовёт `onNoAr`.
 - `src/plan/planScreen.ts` — запасной режим: размеры ниши вводятся руками, вердикт считается сразу.
-- `src/screens/` — рабочие экраны `home`, `add`, `dims`, `result`, `history`, `saved`; имена кнопок используются в flow-тестах. Стиль: чёрный фон, тонкие разделители, голубой акцент.
+- `src/screens/` — рабочие экраны `home`, `add`, `dims`, `result`, `history`, `saved`; имена кнопок используются в flow-тестах. Светлая тема по умолчанию. Переключатель на главной сохраняет выбор для следующих запусков.
 - Комплект для проверки и защиты: [release/README.md](release/README.md).
 
 ## Что ещё не сделано

@@ -1,5 +1,5 @@
 import type { Product } from "../shared/types"
-import { colors } from "../shared/ui"
+import { colors, pageStyle } from "../shared/ui"
 import { action, heading } from "./collectionUi"
 import { divider } from "../shared/plate"
 import type { InputSource } from "./add"
@@ -17,11 +17,11 @@ const field = (label: string, name: string, value: string, type: "text" | "numbe
     color: colors.ink,
   }).named(name)
   input.value = value
-  const error = UIText("").style({ display: "none", fontSize: 14, color: "#FFC0B8" }).named(`${name}-error`)
+  const error = UIText("").style({ display: "none", fontSize: 14, color: colors.bad }).named(`${name}-error`)
   const setError = (message: string) => {
     error.text = message
     error.style({ display: message ? "flex" : "none" })
-    input.style({ borderColor: message ? "#FFAA9F" : colors.line })
+    input.style({ borderColor: message ? colors.bad : colors.line })
   }
   input.onChange(() => setError(""))
   const row = UIColumn(UIText(label).style({ fontSize: 13, color: colors.muted }), input, error).style({ gap: 4 })
@@ -88,6 +88,6 @@ export const dimsScreen = (product: Product | null, onFit: (product: Product) =>
       action("Проверить без камеры", "dims-plan", go(onPlan)),
     ).style({ flexGrow: 1, paddingHorizontal: 16, paddingVertical: 20, gap: 12 }),
   )
-    .style({ backgroundColor: colors.bg, colorScheme: "dark", paddingTop: "safe-top", paddingBottom: "safe-bottom" })
+    .style(pageStyle())
     .named("dims")
 }

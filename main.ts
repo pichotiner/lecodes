@@ -3,6 +3,7 @@ import { planScreen } from "./src/plan/planScreen"
 import { dimsScreen } from "./src/screens/dims"
 import { homeScreen } from "./src/screens/home"
 import { resultScreen } from "./src/screens/result"
+import { toggleTheme } from "./src/shared/ui"
 import { startSession } from "./src/shared/session"
 import type { Product } from "./src/shared/types"
 import { addScreen } from "./src/screens/add"
@@ -38,4 +39,9 @@ const historyPage = () => historyScreen(entry => Router.push(savedScreen(entry, 
   Router.push(dimsScreen(entry.product, showFit, showPlan))
 }, () => Router.pop())), home)
 
-Router.init(homeScreen(showDims, () => showDims(null), showAdd, () => Router.push(historyPage())))
+const buildHome = (): UIScreen => homeScreen(showDims, () => showDims(null), showAdd, () => Router.push(historyPage()), () => {
+  toggleTheme()
+  Router.replace(buildHome(), { transition: "none" })
+})
+
+Router.init(buildHome())

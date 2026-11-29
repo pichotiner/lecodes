@@ -1,8 +1,8 @@
 import { presets } from "../shared/presets"
 import type { Product } from "../shared/types"
-import { sizeText } from "../shared/ui"
+import { pageStyle, colors, sizeText } from "../shared/ui"
 import { study } from "../shared/plate"
-import { action, copy, heading, pageStyle, palette, sections } from "./collectionUi"
+import { action, copy, heading, sections } from "./collectionUi"
 
 const silhouettes: Record<string,string> = {
   sofa: "M3 16v-5h3v3h12v-3h3v7H3zm3-4V8q0-2 2-2h8q2 0 2 2v4M6 18v2m12-2v2",
@@ -15,26 +15,32 @@ const silhouettes: Record<string,string> = {
 
 const row = (p: Product, onPick: (p: Product) => void) =>
   UIButton(UIRow(
-    UIImage(SvgSource(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${silhouettes[p.category] ?? silhouettes.wardrobe}" fill="none" stroke="#e7e9ea" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`))
+    UIImage(SvgSource(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${silhouettes[p.category] ?? silhouettes.wardrobe}" fill="none" stroke="${colors.ink}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`))
       .style({ width: 24, height: 24 }),
     UIColumn(copy(p.title, 15, true), copy(sizeText(p.size), 14)).style({ flexGrow: 1, gap: 2 }),
     copy("›", 20),
   ).style({ width: "100%", alignItems: "center", gap: 12 }))
-    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: palette.bg, borderTopWidth: 1, borderColor: palette.edge,
-      borderRadius: 0, $pressed: { backgroundColor: palette.panel } }).named(p.id).onClick(() => onPick(p))
+    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.line,
+      borderRadius: 0, $pressed: { backgroundColor: colors.card } }).named(p.id).onClick(() => onPick(p))
 
-export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void) =>
+export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void, onTheme: () => void) =>
   UIScreen(UIScrollable(
-    heading("Влезет?"), sections(false,onHistory),
+    UIRow(heading("Влезет?"),
+      UIButton(copy(colors.scheme === "light" ? "Тёмная тема" : "Светлая тема", 14, true))
+        .named("home-theme").onClick(onTheme)
+        .style({ minHeight: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: colors.card,
+          borderWidth: 1, borderColor: colors.line, $pressed: { opacity: .75 } }),
+    ).style({ justifyContent: "space-between", alignItems: "center" }),
+    sections(false,onHistory),
     copy("Поместится в нишу? Пройдёт в дверь?"),
     UIRow(
       UIImage(study({ width:120, depth:42, height:78 }, { kind:"niche", width:126 })).style({ width: "54%", aspectRatio: 1.68, objectFit: "cover", borderRadius: 8 }),
-      UIColumn(copy("6 см", 26, true).style({ color: palette.accent }), copy("запас по ширине", 14),
-        copy("120 из 126 см", 13)).style({ gap: 2, flexShrink: 1 }),
-    ).style({ alignItems: "center", gap: 14, backgroundColor: palette.panel, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: palette.edge }),
-    UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Можно без камеры — по замерам рулеткой.", 14))
+      UIColumn(copy("Пример замера", 13), copy("6 см", 31, true).style({ color: colors.accentText }), copy("запас по ширине", 14, true),
+        copy("Вещь 120 · ниша 126", 12)).style({ gap: 2, flexShrink: 1 }),
+    ).style({ alignItems: "center", gap: 14, backgroundColor: colors.card, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: colors.line }),
+    UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Можно без камеры — по замерам рулеткой.", 13))
       .style({ gap: 6 }),
     action("Ссылка или фото", "home-add", onAdd),
     UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),
-      ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 4 }),
-  ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle).named("home")
+      ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 9 }),
+  ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle()).named("home")

@@ -1,4 +1,5 @@
-import { action, copy, groupStyle, pageStyle, palette, heading } from "./collectionUi"
+import { colors, pageStyle } from "../shared/ui"
+import { action, copy, groupStyle, heading } from "./collectionUi"
 import { fromLink, fromPhoto } from "../../server/dims.server"
 import type { ProductDraft } from "../shared/types"
 
@@ -37,7 +38,7 @@ export const addScreen = (next: (source?: InputSource) => void) => {
     } finally { if (ticket === request) pending = false }
   }
   const link = UIInput({ type: "text", placeholder: "https://", padding: 12, borderRadius: 10,
-    borderWidth: 1, borderColor: palette.edge, color: palette.ink, backgroundColor: palette.bg }).named("add-url")
+    borderWidth: 1, borderColor: colors.line, color: colors.ink, backgroundColor: colors.bg }).named("add-url")
   const linkHelp = "Найдём размеры по ссылке. На следующем шаге их можно проверить и исправить."
   const hint = copy(linkHelp, 14)
   const currentUrl = () => link.value.match(/https?:\/\/[^\s<>"'«»]+/i)?.[0]
@@ -53,10 +54,10 @@ export const addScreen = (next: (source?: InputSource) => void) => {
     const url = currentUrl()
     if (!url) {
       hint.text = "Вставьте полную ссылку на товар, начиная с https://."
-      hint.style({ color: "#FFC0B8" })
+      hint.style({ color: colors.bad })
       return
     }
-    hint.style({ color: palette.muted })
+    hint.style({ color: colors.muted })
     hint.text = linkHelp
     return proceed({ url })
   }
@@ -70,9 +71,9 @@ export const addScreen = (next: (source?: InputSource) => void) => {
   }
   return UIScreen(UIScrollable(
     heading("Что примеряем?"),
-    UIColumn(copy("Ссылка на товар", 17, true), link, hint, action("Продолжить по ссылке", "add-link", useLink, true)).style(groupStyle),
+    UIColumn(copy("Ссылка на товар", 17, true), link, hint, action("Продолжить по ссылке", "add-link", useLink, true)).style(groupStyle()),
     UIColumn(copy("Фото или скриншот", 17, true), copy("Выберите изображение, на котором видны характеристики товара.", 14),
-      action("Выбрать изображение", "add-photo", attach)).style(groupStyle),
+      action("Выбрать изображение", "add-photo", attach)).style(groupStyle()),
     status,
     action("Ввести размеры вручную", "add-manual", () => {
       ++request
@@ -81,7 +82,7 @@ export const addScreen = (next: (source?: InputSource) => void) => {
       const url = currentUrl()
       next(fallback ?? (url ? { url } : undefined))
     }),
-  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle).named("add").onClose(() => {
+  ).style({ flexGrow: 1, padding: 16, gap: 14 })).style(pageStyle()).named("add").onClose(() => {
     ++request
     pending = false
     status.style({ display: "none" })

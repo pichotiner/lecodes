@@ -1,3 +1,4 @@
+import { colors } from "../shared/ui"
 import type { Dims, Opening, Verdict } from "../shared/types"
 
 const SIZE = 320
@@ -16,9 +17,9 @@ const productColor = (result: Verdict | null) => {
 
 export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, result: Verdict | null) => {
   canvas.reset()
-  canvas.fillStyle = "#101214"
+  canvas.fillStyle = colors.card
   canvas.fillRect(0, 0, SIZE, HEIGHT)
-  canvas.fillStyle = "#2f3336"
+  canvas.fillStyle = colors.line
   for (let x = 8; x < SIZE; x += 12) {
     for (let y = 8; y < HEIGHT; y += 12) canvas.fillRect(x,y,1,1)
   }
@@ -34,9 +35,9 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   const top = PAD
 
   if (opening) {
-    canvas.fillStyle = "#24272a"
+    canvas.fillStyle = colors.opening
     canvas.fillRect(nicheLeft, top, nicheWidth * scale, nicheDepth * scale)
-    canvas.fillStyle = "#1d9bf0"
+    canvas.fillStyle = colors.accent
     canvas.fillRect(nicheLeft - WALL, top - WALL, WALL, nicheDepth * scale + WALL)
     canvas.fillRect(nicheLeft + nicheWidth * scale, top - WALL, WALL, nicheDepth * scale + WALL)
     canvas.fillRect(nicheLeft - WALL, top - WALL, nicheWidth * scale + WALL * 2, WALL)
@@ -52,7 +53,7 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   canvas.fillText(`${productWidth} × ${productDepth} см`, SIZE / 2, top + (productDepth * scale) / 2)
   if (opening) {
     const what = opening.kind === "door" ? "проём" : "ниша"
-    canvas.fillStyle = "#e1e9ea"
+    canvas.fillStyle = colors.ink
     canvas.fillText(`${what} ${nicheWidth} см`, SIZE / 2, HEIGHT - 12)
   }
   canvas.update()

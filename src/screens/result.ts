@@ -2,8 +2,8 @@ import { sizeThrough } from "../logic/fit"
 import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
 import { plate, divider } from "../shared/plate"
-import { copy, heading, pageStyle } from "./collectionUi"
-import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
+import { copy, heading } from "./collectionUi"
+import { pageStyle, colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 
 export const resultScreen = (onAgain: () => void, onHome: () => void) => {
   const product = session.product!
@@ -70,6 +70,6 @@ export const resultScreen = (onAgain: () => void, onHome: () => void) => {
         ghostButton("На главную", "result-home", onHome).style({flexGrow:1})).style({gap:8}),
     ).style({ flexGrow: 1, padding: 20, gap: 12 }),
   )
-    .style(pageStyle)
+    .style(pageStyle())
     .named("result")
 }

@@ -1,7 +1,7 @@
 import { fitProduct, sizeThrough } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
-import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
+import { colors, pageStyle, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 import { createPlanCanvas, drawPlan } from "./planCanvas"
 
 const EMPTY_TEXT = "Введите ширину, и я скажу, влезет ли."
@@ -106,6 +106,6 @@ export const planScreen = (onDone: () => void) => {
       primaryButton("Готово", "plan-done", done),
     ).style({ flexGrow: 1, padding: 20, gap: 14 }),
   )
-    .style({ backgroundColor: colors.bg, paddingTop: "safe-top", paddingBottom: "safe-bottom" })
+    .style(pageStyle())
     .named("plan")
 }

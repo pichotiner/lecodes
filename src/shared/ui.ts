@@ -1,20 +1,37 @@
 import type { Opening, Verdict } from "./types"
 
-export const colors = {
-  bg: "#000000",
-  card: "#101214",
-  ink: "#E7E9EA",
-  muted: "#9A9FA4",
-  accent: "#1D9BF0",
-  good: "#52D8A0",
-  mid: "#FFCA65",
-  bad: "#FF869F",
-  line: "#2F3336",
+const light = {
+  scheme: "light" as const,
+  bg: "#FFFFFF", card: "#F7F9FA", ink: "#0F1419", muted: "#536471", line: "#CFD9DE",
+  accent: "#1D9BF0", accentText: "#087ABC", primary: "#0F1419",
+  good: "#147347", mid: "#855800", bad: "#AA2941",
+  grid: "#AAB8C2", outline: "#596670", guide: "#8396A3", opening: "#DFE7EC",
 }
+
+const dark = {
+  scheme: "dark" as const,
+  bg: "#000000", card: "#101214", ink: "#E7E9EA", muted: "#9A9FA4", line: "#2F3336",
+  accent: "#1D9BF0", accentText: "#1D9BF0", primary: "#1D9BF0",
+  good: "#52D8A0", mid: "#FFCA65", bad: "#FF869F",
+  grid: "#303337", outline: "#DCE0E3", guide: "#728895", opening: "#24272A",
+}
+
+const preference = signal<"light" | "dark">("light").stored("vlezet.appearance.v1")
+export let colors = preference.value === "dark" ? dark : light
+
+export const toggleTheme = () => {
+  colors = colors.scheme === "light" ? dark : light
+  preference.value = colors.scheme
+}
+
+export const pageStyle = () => ({
+  backgroundColor: colors.bg, colorScheme: colors.scheme,
+  paddingTop: "safe-top" as const, paddingBottom: "safe-bottom" as const,
+})
 
 export const primaryButton = (text: string, name: string, onClick: () => void) =>
   UIButton(UIText(text).style({ color: colors.bg, fontSize: 16, fontWeight: 600 }))
-    .style({ backgroundColor: colors.accent, borderRadius: 24, minHeight: 48, paddingHorizontal: 18, $pressed: { opacity: .82 } })
+    .style({ backgroundColor: colors.primary, borderRadius: 24, minHeight: 48, paddingHorizontal: 18, $pressed: { opacity: .82 } })
     .named(name)
     .onClick(onClick)
 

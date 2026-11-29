@@ -1,7 +1,7 @@
 import { fitProduct } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
-import { sizeText } from "../shared/ui"
+import { colors, sizeText } from "../shared/ui"
 import { buildBox } from "./box"
 import { createMeasure } from "./measure"
 
@@ -10,9 +10,9 @@ type FitHandlers = {
   onNoAr: () => void
 }
 
-const hudButton = (text: string, name: string, onClick: () => void) =>
-  UIButton(UIText(text).style({ color: "#ffffff", fontSize: 14, fontWeight: 600 }))
-    .style({ backgroundColor: "#000000db", borderRadius: 24, minHeight: 48, paddingVertical: 10, paddingHorizontal: 12 })
+const hudButton = (text: string, name: string, onClick: () => void, primary = false) =>
+  UIButton(UIText(text).style({ color: primary ? colors.bg : colors.ink, fontSize: 14, fontWeight: 600 }))
+    .style({ backgroundColor: primary ? colors.primary : colors.card, borderRadius: 24, minHeight: 48, paddingVertical: 10, paddingHorizontal: 12 })
     .named(name)
     .onClick(onClick)
 
@@ -35,12 +35,12 @@ export const openFit = async (handlers: FitHandlers) => {
   let controls = scene.addControls(box, { pinch: false })
 
   const title = UIText(`${product.title} · ${sizeText(product.size)}`).style({
-    color: "#ffffff",
+    color: colors.ink,
     fontSize: 15,
     fontWeight: 600,
   })
-  const hint = UIText(trackingHint("limited")).style({ color: "#ffffff", fontSize: 14 }).named("fit-hint")
-  const measured = UIText("").style({ color: "#ffcc00", fontSize: 16, fontWeight: 600 }).named("fit-measured")
+  const hint = UIText(trackingHint("limited")).style({ color: colors.ink, fontSize: 14 }).named("fit-hint")
+  const measured = UIText("").style({ color: colors.mid, fontSize: 16, fontWeight: 600 }).named("fit-measured")
 
   let measuringKind: Opening["kind"] = "niche"
 
@@ -96,7 +96,7 @@ export const openFit = async (handlers: FitHandlers) => {
     paddingHorizontal: 16,
     paddingBottom: 12,
     gap: 4,
-    backgroundColor: "#000000bf",
+    backgroundColor: colors.bg + "EE",
     pointerEvents: "none",
   })
 
@@ -108,7 +108,7 @@ export const openFit = async (handlers: FitHandlers) => {
     UIRow(
       hudButton("Замер ниши", "fit-measure-niche", () => startMeasure("niche")),
       hudButton("Замер двери", "fit-measure-door", () => startMeasure("door")),
-      hudButton("Готово", "fit-done", finish).style({ backgroundColor: "#0966A5" }),
+      hudButton("Готово", "fit-done", finish, true),
     ).style({ gap: 8, justifyContent: "center" }),
   ).style({ left: 0, right: 0, bottom: 0, paddingBottom: "safe-bottom", paddingHorizontal: 12, paddingTop: 12, gap: 8 })
 
