@@ -1,8 +1,8 @@
 import { sizeComparison } from "./sizeComparison"
 import { save } from "../../server/fittings.server"
 import { session } from "../shared/session"
-import { divider } from "../shared/plate"
-import { fitProduct } from "../logic/fit"
+import { divider, plate } from "../shared/plate"
+import { fitProduct, sizeThrough } from "../logic/fit"
 import { copy, groupStyle, heading } from "./collectionUi"
 import { dimensionField } from "./dimensionField"
 import { pageStyle, colors, measureSource, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
@@ -60,19 +60,27 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
   })
 
   const headline = UIText("").named("result-title")
-  const note = UIText("").style({ fontSize: 20, fontWeight: 600, color: colors.ink }).named("result-note")
+  const note = UIText("").style({ fontSize: 18, fontWeight: 600, color: colors.ink }).named("result-note")
   const details = copy("")
-  const comparison = UIColumn()
+  const comparison = UIColumn().style({ gap: 8 })
   const invalid = copy("Проверьте размеры замера", 20, true).named("result-invalid").style({ display: "none" })
   const render = () => {
     const description = result && opening ? describeVerdict(result, opening, product) : null
     headline.text = description?.title ?? "Примерка готова"
-    headline.style(description ? { fontSize: 20, fontWeight: 600, color: verdictColor(result.fits) }
+    headline.style(description ? { fontSize: 34, fontWeight: 700, color: verdictColor(result.fits) }
       : { fontSize: 28, fontWeight: 700, color: colors.ink })
     note.text = description?.note ?? "Замера не было. Вернитесь и замерьте нишу или дверь, чтобы узнать точный запас."
     details.text = description?.details ?? ""
     details.style({ display: description?.details ? "flex" : "none" })
-    comparison.setContent([opening && result ? sizeComparison(product, opening, result) : copy(`Вещь: ${sizeText(product.size)}`)])
+    if (opening && result) {
+      const size = opening.kind === "door" && result.placement ? result.placement : sizeThrough(product, opening)
+      comparison.setContent([
+        plate(size, opening, result).named("result-diagram"),
+        sizeComparison(product, opening, result),
+      ])
+    } else {
+      comparison.setContent([copy(`Вещь: ${sizeText(product.size)}`)])
+    }
   }
   const updateOpening = () => {
     if (!arOpening) return true
@@ -123,7 +131,7 @@ export const resultScreen = (onAgain: () => void, onHome: () => void, editOpenin
       saveButton,
       saveStatus,
       ...(editOpening && opening ? [ghostButton(opening.kind === "door" ? "Исправить замер двери" : "Исправить замер ниши", "result-edit-opening", editOpening)] : []),
-      UIRow(ghostButton("Размеры вещи", "result-again", onAgain).style({flexGrow:1}),
+      UIRow(ghostButton("Изменить вещь", "result-again", onAgain).style({flexGrow:1}),
         ghostButton("На главную", "result-home", onHome).style({flexGrow:1})).style({gap:8}),
     ).style({ flexGrow: 1, padding: 20, gap: 12 }),
   )
