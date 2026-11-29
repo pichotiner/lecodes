@@ -23,6 +23,18 @@
     { "client": "guest", "tap": "history-home" },
     { "client": "guest", "tap": "home-history" },
     { "client": "guest", "tap": "history-item-0", "expect": { "text": "Ширина измерена камерой", "notText": "По введённым размерам" } },
-    { "client": "guest", "expect": { "text": "Ниша 82 − вещь 80 = 2 см" } }
+    { "client": "guest", "expect": { "text": "Ниша 82 − вещь 80 = 2 см" } },
+    { "client": "buyer", "tap": "saved-history" },
+    { "client": "buyer", "tap": "history-delete-0", "expect": { "text": "Удалить примерку «Холодильник»?" } },
+    { "client": "buyer", "tap": "history-delete-cancel", "expect": { "node": "history-item-0" } },
+    { "client": "buyer", "offline": true },
+    { "client": "buyer", "tap": "history-delete-0" },
+    { "client": "buyer", "tap": "history-delete-confirm", "expect": { "text": "Не удалось удалить примерку", "node": "history-item-0" } },
+    { "client": "buyer", "offline": false },
+    { "client": "buyer", "tap": "history-delete-0" },
+    { "client": "buyer", "tap": "history-delete-confirm", "expect": { "text": "Примерка удалена", "notNode": "history-item-0" } },
+    { "restart": "buyer" },
+    { "client": "buyer", "tap": "home-history", "expect": { "text": "Сохранённых примерок пока нет", "notNode": "history-item-0" } },
+    { "client": "guest", "tap": "saved-history", "expect": { "node": "history-item-0" } }
   ]
 }
