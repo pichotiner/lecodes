@@ -25,6 +25,7 @@ export const openFit = async (handlers: FitHandlers) => {
   const product = session.product
   if (!product) return
   if (!ARScene.supported) {
+    toast("На этом телефоне нет AR для примерки. Открываю схему: введите замер вручную.")
     handlers.onNoAr()
     return
   }
