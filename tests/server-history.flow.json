@@ -1,0 +1,18 @@
+{
+  "name": "server-history",
+  "clients": { "buyer": {}, "guest": {} },
+  "steps": [
+    { "client": "buyer", "tap": "preset-fridge" },
+    { "client": "buyer", "tap": "dims-plan" },
+    { "client": "buyer", "type": "plan-width", "text": "70" },
+    { "client": "buyer", "tap": "plan-done" },
+    { "client": "buyer", "offline": true },
+    { "client": "buyer", "tap": "result-save", "expect": { "text": "Не удалось сохранить примерку" } },
+    { "client": "buyer", "offline": false },
+    { "client": "buyer", "tap": "result-save", "expect": { "text": "Примерка сохранена в истории", "notNode": "result-save" } },
+    { "restart": "buyer" },
+    { "client": "buyer", "tap": "home-history", "expect": { "node": "history-item-0", "notNode": "history-item-1" } },
+    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Запас 10 см" } },
+    { "client": "guest", "tap": "home-history", "expect": { "text": "Сохранённых примерок пока нет" } }
+  ]
+}

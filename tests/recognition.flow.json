@@ -1,0 +1,22 @@
+{
+  "name": "recognition",
+  "fixtures": "recognition-responses.json",
+  "steps": [
+    { "tap": "home-add" },
+    { "type": "add-url", "text": "Комод https://example.com/komod" },
+    { "tap": "add-link", "expect": { "screen": "dims", "text": "Поиск по модели", "value": { "target": "dims-width", "equals": "120" } } },
+    { "expect": { "text": "Уверенность ИИ: 60%" } },
+    { "type": "dims-width", "text": "125" },
+    { "tap": "dims-plan" },
+    { "type": "plan-width", "text": "130", "expect": { "text": "Запас 5 см" } },
+    { "tap": "plan-switch", "expect": { "text": "в упаковке 135 × 60 × 85 см" } },
+    { "type": "plan-width", "text": "55", "expect": { "text": "Не хватает 5 см" } },
+    { "tap": "plan-done", "expect": { "text": "Не хватает 5 см" } },
+    { "tap": "result-home" },
+    { "tap": "home-add" },
+    { "tap": "add-photo", "expect": { "screen": "add" } },
+    { "tap": "add-photo", "pick": { "name": "card.png", "width": 96, "height": 96 },
+      "expect": { "screen": "dims", "text": "Таблица на скриншоте", "value": { "target": "dims-height", "equals": "180" } } },
+    { "expect": { "text": "Уверенность ИИ: 92%" } }
+  ]
+}

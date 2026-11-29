@@ -1,0 +1,59 @@
+{
+  "name": "fittings",
+  "steps": [
+    {
+      "call": "server/fittings.server.ts#save",
+      "as": "ann",
+      "args": [{
+        "requestId": "same-fitting",
+        "product": { "id": "preset-sofa", "title": "Диван", "category": "sofa", "size": { "width": 220, "depth": 95, "height": 85 }, "source": "preset" },
+        "opening": { "kind": "niche", "width": 226 },
+        "verdict": { "fits": "yes", "gapCm": 6, "rotated": false, "note": "Влезет в нишу. Запас 6 см." }
+      }],
+      "expect": { "result": { "product": { "title": "Диван" }, "verdict": { "fits": "yes", "gapCm": 6 } } },
+      "save": { "sofaId": "id" }
+    },
+    {
+      "call": "server/fittings.server.ts#save",
+      "as": "ann",
+      "args": [{ "requestId": "same-fitting", "product": { "id": "preset-sofa", "title": "Диван", "category": "sofa", "size": { "width": 220, "depth": 95, "height": 85 }, "source": "preset" } }],
+      "expect": { "result": { "id": "${sofaId}", "opening": { "width": 226 } } }
+    },
+    {
+      "call": "server/fittings.server.ts#save",
+      "as": "ann",
+      "args": [{
+        "product": { "id": "preset-armchair", "title": "Кресло", "category": "armchair", "size": { "width": 80, "depth": 85, "height": 100 }, "source": "preset" }
+      }],
+      "expect": { "result": { "product": { "title": "Кресло" } } },
+      "save": { "chairId": "id" }
+    },
+    {
+      "call": "server/fittings.server.ts#list",
+      "as": "ann",
+      "expect": { "result": [{ "product": { "title": "Кресло" } }, { "product": { "title": "Диван" }, "opening": { "kind": "niche", "width": 226 } }] }
+    },
+    { "call": "server/fittings.server.ts#list", "as": "bob", "expect": { "result": [] } },
+    { "call": "server/fittings.server.ts#remove", "as": "bob", "args": ["${sofaId}"], "expect": { "ok": 1 } },
+    {
+      "call": "server/fittings.server.ts#list",
+      "as": "ann",
+      "expect": { "result": [{ "product": { "title": "Кресло" } }, { "product": { "title": "Диван" } }] }
+    },
+    { "call": "server/fittings.server.ts#remove", "as": "ann", "args": ["${chairId}"], "expect": { "ok": 1 } },
+    { "call": "server/fittings.server.ts#list", "as": "ann", "expect": { "result": [{ "product": { "title": "Диван" } }] } },
+    { "call": "server/fittings.server.ts#remove", "as": "ann", "args": ["${chairId}"], "expect": { "ok": 1 } },
+    { "call": "server/fittings.server.ts#remove", "as": "ann", "args": ["abc"], "expect": { "error": { "status": 400 } } },
+    { "call": "server/fittings.server.ts#save", "as": "bob",
+      "args": [{ "requestId": "same-fitting", "product": { "id": "bob-sofa", "title": "Диван Боба", "category": "sofa", "size": { "width": 200, "depth": 90, "height": 80 }, "source": "manual" } }],
+      "expect": { "result": { "product": { "title": "Диван Боба" } } } },
+    {
+      "call": "server/fittings.server.ts#save",
+      "as": "ann",
+      "args": [{
+        "product": { "id": "manual-1", "title": "Ничто", "category": "other", "size": { "width": 0, "depth": 50, "height": 50 }, "source": "manual" }
+      }],
+      "expect": { "error": { "status": 400 } }
+    }
+  ]
+}

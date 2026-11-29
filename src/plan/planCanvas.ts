@@ -1,22 +1,27 @@
 import type { Dims, Opening, Verdict } from "../shared/types"
 
 const SIZE = 320
+const HEIGHT = 170
 const PAD = 28
 const WALL = 4
 
-export const createPlanCanvas = () => new Canvas(SIZE, SIZE, { pixelRatio: 2 })
+export const createPlanCanvas = () => new Canvas(SIZE, HEIGHT, { pixelRatio: 2 })
 
 const productColor = (result: Verdict | null) => {
-  if (!result) return "#2b59d9cc"
-  if (result.fits === "yes") return "#1f7a4dcc"
-  if (result.fits === "tight") return "#c98a00cc"
-  return "#b23a3acc"
+  if (!result) return "#7195a3"
+  if (result.fits === "yes") return "#8eb8ac"
+  if (result.fits === "tight") return "#e7bb88"
+  return "#df9d97"
 }
 
 export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, result: Verdict | null) => {
   canvas.reset()
-  canvas.fillStyle = "#ffffff"
-  canvas.fillRect(0, 0, SIZE, SIZE)
+  canvas.fillStyle = "#101214"
+  canvas.fillRect(0, 0, SIZE, HEIGHT)
+  canvas.fillStyle = "#2f3336"
+  for (let x = 8; x < SIZE; x += 12) {
+    for (let y = 8; y < HEIGHT; y += 12) canvas.fillRect(x,y,1,1)
+  }
 
   const turned = result !== null && result.rotated && opening?.kind === "niche"
   const productWidth = turned ? size.depth : size.width
@@ -24,14 +29,14 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   const nicheWidth = opening ? opening.width : productWidth
   const nicheDepth = opening?.depth ?? productDepth
 
-  const scale = (SIZE - PAD * 2) / Math.max(nicheWidth, nicheDepth, productWidth, productDepth)
+  const scale = Math.min((SIZE-PAD*2)/Math.max(nicheWidth,productWidth), (HEIGHT-PAD*2)/Math.max(nicheDepth,productDepth))
   const nicheLeft = (SIZE - nicheWidth * scale) / 2
   const top = PAD
 
   if (opening) {
-    canvas.fillStyle = "#eef2fd"
+    canvas.fillStyle = "#24272a"
     canvas.fillRect(nicheLeft, top, nicheWidth * scale, nicheDepth * scale)
-    canvas.fillStyle = "#1c2230"
+    canvas.fillStyle = "#1d9bf0"
     canvas.fillRect(nicheLeft - WALL, top - WALL, WALL, nicheDepth * scale + WALL)
     canvas.fillRect(nicheLeft + nicheWidth * scale, top - WALL, WALL, nicheDepth * scale + WALL)
     canvas.fillRect(nicheLeft - WALL, top - WALL, nicheWidth * scale + WALL * 2, WALL)
@@ -40,14 +45,15 @@ export const drawPlan = (canvas: Canvas, size: Dims, opening: Opening | null, re
   canvas.fillStyle = productColor(result)
   canvas.fillRect((SIZE - productWidth * scale) / 2, top, productWidth * scale, productDepth * scale)
 
-  canvas.fillStyle = "#1c2230"
+  canvas.fillStyle = "#101d25"
   canvas.font = "14px sans-serif"
   canvas.textAlign = "center"
   canvas.textBaseline = "middle"
   canvas.fillText(`${productWidth} × ${productDepth} см`, SIZE / 2, top + (productDepth * scale) / 2)
   if (opening) {
     const what = opening.kind === "door" ? "проём" : "ниша"
-    canvas.fillText(`${what} ${nicheWidth} см`, SIZE / 2, SIZE - 12)
+    canvas.fillStyle = "#e1e9ea"
+    canvas.fillText(`${what} ${nicheWidth} см`, SIZE / 2, HEIGHT - 12)
   }
   canvas.update()
 }

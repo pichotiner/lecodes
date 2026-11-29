@@ -2,12 +2,16 @@
   "name": "manual",
   "steps": [
     { "tap": "home-manual", "expect": { "screen": "dims" } },
+    { "wait": 500 },
     { "type": "dims-title", "text": "Комод" },
-    { "type": "dims-width", "text": "120" },
+    { "type": "dims-width", "text": "1200" },
     { "type": "dims-depth", "text": "50" },
     { "type": "dims-height", "text": "90" },
+    { "tap": "dims-plan", "expect": { "screen": "dims", "text": "Ширина: укажите число от 0,1 до 1000 см." }, "screenshot": "dims-invalid.png" },
+    { "type": "dims-width", "text": "120", "expect": { "notText": "Ширина: укажите число" } },
     { "tap": "dims-plan", "expect": { "screen": "plan", "text": "Комод" } },
-    { "type": "plan-width", "text": "40", "expect": { "text": "Не влезет" } },
+    { "wait": 500 },
+    { "type": "plan-width", "text": "40", "expect": { "text": "По ширине не проходит" } },
     { "screenshot": "plan-no.png" }
   ]
 }

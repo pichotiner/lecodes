@@ -1,34 +1,40 @@
 import { presets } from "../shared/presets"
 import type { Product } from "../shared/types"
-import { colors, primaryButton, sizeText } from "../shared/ui"
+import { sizeText } from "../shared/ui"
+import { study } from "../shared/plate"
+import { action, copy, heading, pageStyle, palette, sections } from "./collectionUi"
 
-const presetCard = (product: Product, onPick: (product: Product) => void) =>
-  UIButton(
-    UIColumn(
-      UIText(product.title).style({ fontSize: 17, fontWeight: 600, color: colors.ink }),
-      UIText(sizeText(product.size)).style({ fontSize: 14, color: colors.muted }),
-    ).style({ gap: 2, alignItems: "flex-start", flexGrow: 1 }),
-  )
-    .style({
-      backgroundColor: colors.card,
-      borderRadius: 14,
-      padding: 14,
-      borderWidth: 1,
-      borderColor: colors.line,
-      justifyContent: "flex-start",
-    })
-    .named(product.id)
-    .onClick(() => onPick(product))
+const silhouettes: Record<string,string> = {
+  sofa: "M3 16v-5h3v3h12v-3h3v7H3zm3-4V8q0-2 2-2h8q2 0 2 2v4M6 18v2m12-2v2",
+  wardrobe: "M4 3h16v17H4zM12 3v17m-2-11v4m4-4v4",
+  fridge: "M6 2h12v19H6zm0 7h12M8 5v2m0 4v4",
+  washer: "M4 3h16v18H4zM4 7h16m-13-2h3M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+  armchair: "M6 12V7q0-3 3-3h6q3 0 3 3v5M3 11h4v3h10v-3h4v7H3zm3 7v2m12-2v2",
+  tv: "M2 4h20v13H2zm10 13v3m-5 0h10",
+}
 
-export const homeScreen = (onPick: (product: Product) => void, onManual: () => void) =>
-  UIScreen(
-    UIScrollable(
-      UIText("Влезет?").style({ fontSize: 32, fontWeight: 700, color: colors.ink }),
-      UIText("Примерьте покупку у себя дома до заказа.").style({ fontSize: 16, color: colors.muted }),
-      primaryButton("Примерить свою вещь", "home-manual", onManual),
-      UIText("Или начните с примера").style({ fontSize: 15, fontWeight: 600, color: colors.muted, marginTop: 8 }),
-      ...presets.map(product => presetCard(product, onPick)),
-    ).style({ flexGrow: 1, padding: 20, gap: 12 }),
-  )
-    .style({ backgroundColor: colors.bg, paddingTop: "safe-top", paddingBottom: "safe-bottom" })
-    .named("home")
+const row = (p: Product, onPick: (p: Product) => void) =>
+  UIButton(UIRow(
+    UIImage(SvgSource(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${silhouettes[p.category] ?? silhouettes.wardrobe}" fill="none" stroke="#e7e9ea" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`))
+      .style({ width: 24, height: 24 }),
+    UIColumn(copy(p.title, 15, true), copy(sizeText(p.size), 14)).style({ flexGrow: 1, gap: 2 }),
+    copy("›", 20),
+  ).style({ width: "100%", alignItems: "center", gap: 12 }))
+    .style({ minHeight: 50, paddingHorizontal: 0, backgroundColor: palette.bg, borderTopWidth: 1, borderColor: palette.edge,
+      borderRadius: 0, $pressed: { backgroundColor: palette.panel } }).named(p.id).onClick(() => onPick(p))
+
+export const homeScreen = (onPick: (p: Product) => void, onManual: () => void, onAdd: () => void, onHistory: () => void) =>
+  UIScreen(UIScrollable(
+    heading("Влезет?"), sections(false,onHistory),
+    copy("Поместится в нишу? Пройдёт в дверь?"),
+    UIRow(
+      UIImage(study({ width:120, depth:42, height:78 }, { kind:"niche", width:126 })).style({ width: "54%", aspectRatio: 1.68, objectFit: "cover", borderRadius: 8 }),
+      UIColumn(copy("6 см", 26, true).style({ color: palette.accent }), copy("запас по ширине", 14),
+        copy("120 из 126 см", 13)).style({ gap: 2, flexShrink: 1 }),
+    ).style({ alignItems: "center", gap: 14, backgroundColor: palette.panel, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: palette.edge }),
+    UIColumn(action("Ввести размеры вещи", "home-manual", onManual, true), copy("Можно без камеры — по замерам рулеткой.", 14))
+      .style({ gap: 6 }),
+    action("Ссылка или фото", "home-add", onAdd),
+    UIColumn(copy("Готовые примеры", 19, true), copy("Ширина × глубина × высота, см", 14),
+      ...presets.map(p => row(p,onPick))).style({ gap: 2, marginTop: 4 }),
+  ).style({ flexGrow: 1, padding: 16, gap: 10 })).style(pageStyle).named("home")

@@ -1,7 +1,7 @@
-import { verdict } from "../logic/fit"
+import { fitProduct, sizeThrough } from "../logic/fit"
 import { session } from "../shared/session"
 import type { Opening } from "../shared/types"
-import { colors, ghostButton, primaryButton, sizeText, verdictColor, verdictTitle } from "../shared/ui"
+import { colors, describeVerdict, ghostButton, primaryButton, sizeText, verdictColor } from "../shared/ui"
 import { createPlanCanvas, drawPlan } from "./planCanvas"
 
 const EMPTY_TEXT = "Введите ширину, и я скажу, влезет ли."
@@ -18,8 +18,7 @@ const numberInput = (placeholder: string, name: string, onChange: () => void) =>
     paddingHorizontal: 14,
     fontSize: 17,
     color: colors.ink,
-    flexGrow: 1,
-    flexBasis: 0,
+    minHeight: 46,
   })
     .named(name)
     .onChange(onChange)
@@ -59,13 +58,14 @@ export const planScreen = (onDone: () => void) => {
       depth: kind === "niche" ? toNumber(depthInput.value) : undefined,
       height: toNumber(heightInput.value),
     }
-    const result = verdict(product.size, opening)
+    const result = fitProduct(product, opening)
     session.opening = opening
     session.verdict = result
-    verdictText.text = verdictTitle(result.fits)
+    const description = describeVerdict(result, opening)
+    verdictText.text = description.title
     verdictText.style({ color: verdictColor(result.fits) })
-    noteText.text = result.note
-    drawPlan(canvas, product.size, opening, result)
+    noteText.text = description.note
+    drawPlan(canvas, sizeThrough(product, opening), opening, result)
   }
 
   const widthInput = numberInput("Ширина, см", "plan-width", recalc)
@@ -75,6 +75,7 @@ export const planScreen = (onDone: () => void) => {
   const switchKind = () => {
     kind = kind === "niche" ? "door" : "niche"
     kindLabel.text = kind === "niche" ? "Куда ставим: ниша" : "Проверяем: дверной проём"
+    if (kind === "door" && product.packed) kindLabel.text += ` · в упаковке ${sizeText(product.packed)}`
     recalc()
   }
 
@@ -96,10 +97,12 @@ export const planScreen = (onDone: () => void) => {
         alignItems: "center",
         justifyContent: "space-between",
       }),
-      UIRow(widthInput, depthInput, heightInput).style({ gap: 8 }),
+      UIRow(...[["Ширина", widthInput], ["Глубина", depthInput], ["Высота", heightInput]].map(([label, input]) =>
+        UIColumn(UIText(`${label}, см`).style({ fontSize: 13, color: colors.muted }), input as UIInput)
+          .style({ flexBasis: 0, flexGrow: 1, gap: 4 }))).style({ gap: 8 }),
+      UIImage(canvas).style({ width: "100%", aspectRatio: 320 / 170, objectFit: "contain", borderRadius: 10 }),
       verdictText,
       noteText,
-      UIImage(canvas).style({ width: 320, height: 320, borderRadius: 16, alignSelf: "center" }),
       primaryButton("Готово", "plan-done", done),
     ).style({ flexGrow: 1, padding: 20, gap: 14 }),
   )

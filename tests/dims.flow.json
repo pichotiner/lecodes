@@ -1,0 +1,13 @@
+{
+  "name": "dims-server",
+  "steps": [
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["диван серый"], "expect": { "error": { "status": 400 } } },
+    { "call": "server/dims.server.ts#fromLink", "as": "ann", "args": ["ftp://shop.example/sofa"], "expect": { "error": { "status": 400 } } },
+    {
+      "call": "server/dims.server.ts#fromLink",
+      "as": "ann",
+      "args": ["Смотри, какой диван https://shop.example/sofa-220?utm_source=tg#reviews"],
+      "expect": { "error": { "status": 503 } }
+    }
+  ]
+}
