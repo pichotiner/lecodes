@@ -24,9 +24,18 @@ const numberInput = (placeholder: string, name: string, onChange: () => void) =>
     .named(name)
     .onChange(onChange)
 
-const toNumber = (text: string) => {
-  const value = parseFloat(text.replace(",", "."))
-  return Number.isFinite(value) && value > 0 ? value : undefined
+const MIN_CM = 0.1
+const MAX_CM = 1000
+
+type Reading = { value?: number; error?: string }
+
+const readCentimeters = (label: string, text: string): Reading => {
+  if (text.trim() === "") return {}
+  const value = Number(text.trim().replace(",", "."))
+  if (!Number.isFinite(value) || value < MIN_CM || value > MAX_CM) {
+    return { error: `${label}: укажите число от 0,1 до 1000 см.` }
+  }
+  return { value }
 }
 
 export const newPlanDraft = () => ({
@@ -43,6 +52,17 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
   const noteText = UIText("").style({ fontSize: 15, color: colors.muted }).named("plan-note")
   const productLabel = UIText("").style({ fontSize: 15, color: colors.muted }).named("plan-kind")
 
+  let inputError: string | null = null
+
+  const showError = (message: string) => {
+    session.opening = null
+    session.verdict = null
+    verdictText.text = message
+    verdictText.style({ color: colors.bad })
+    noteText.text = ""
+    drawPlan(canvas, product.size, null, null)
+  }
+
   const showEmpty = () => {
     session.opening = null
     session.verdict = null
@@ -54,17 +74,24 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
 
   const recalc = () => {
     draft[draft.kind] = { width: widthInput.value, depth: depthInput.value, height: heightInput.value }
-    const width = toNumber(widthInput.value)
-    if (width === undefined) {
+    const width = readCentimeters("Ширина", widthInput.value)
+    const depth = draft.kind === "niche" ? readCentimeters("Глубина", depthInput.value) : {}
+    const height = readCentimeters("Высота", heightInput.value)
+    inputError = width.error ?? depth.error ?? height.error ?? null
+    if (inputError) {
+      showError(inputError)
+      return
+    }
+    if (width.value === undefined) {
       showEmpty()
       return
     }
     const opening: Opening = {
       kind: draft.kind,
       method: "manual",
-      width,
-      depth: draft.kind === "niche" ? toNumber(depthInput.value) : undefined,
-      height: toNumber(heightInput.value),
+      width: width.value,
+      depth: depth.value,
+      height: height.value,
     }
     const result = fitProduct(product, opening)
     session.opening = opening
@@ -120,7 +147,7 @@ export const planScreen = (draft: ReturnType<typeof newPlanDraft>, onDone: () =>
 
   const done = () => {
     if (!session.verdict) {
-      toast("Сначала введите ширину ниши или проёма.")
+      toast(inputError ?? "Сначала введите ширину ниши или проёма.")
       return
     }
     onDone()
