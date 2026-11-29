@@ -1,0 +1,26 @@
+{
+  "name": "jury-purchase",
+  "fixtures": "jury-purchase.fixture.json",
+  "clients": { "buyer": {} },
+  "steps": [
+    { "client": "buyer", "tap": "home-add" },
+    { "client": "buyer", "type": "add-url", "text": "https://hoff.ru/catalog/gostinaya/divany/pryamye_tkanevye/divan_chester_id4809834/?articul=80329157" },
+    { "client": "buyer", "tap": "add-link", "expect": { "screen": "dims", "text": "Характеристики Hoff", "value": { "target": "dims-width", "equals": "172" } } },
+    { "client": "buyer", "tap": "dims-plan", "expect": { "screen": "plan" } },
+    { "client": "buyer", "type": "plan-width", "text": "180" },
+    { "client": "buyer", "type": "plan-depth", "text": "100" },
+    { "client": "buyer", "type": "plan-height", "text": "90" },
+    { "client": "buyer", "tap": "plan-done", "expect": { "screen": "result", "text": "Минимальный запас 8 см по ширине" } },
+    { "client": "buyer", "tap": "result-edit-opening" },
+    { "client": "buyer", "tap": "plan-door", "expect": { "text": "в упаковке 92 × 174 × 82 см" } },
+    { "client": "buyer", "type": "plan-width", "text": "81", "expect": { "text": "По ширине не проходит" } },
+    { "client": "buyer", "type": "plan-height", "text": "200" },
+    { "client": "buyer", "tap": "plan-done", "expect": { "screen": "result", "text": "Не хватает 1 см по ширине" } },
+    { "client": "buyer", "expect": { "text": "Проём 81 − упаковка 82 = -1 см" } },
+    { "client": "buyer", "tap": "result-save", "expect": { "text": "Примерка сохранена в истории" } },
+    { "restart": "buyer" },
+    { "client": "buyer", "tap": "home-history" },
+    { "client": "buyer", "tap": "history-item-0", "expect": { "screen": "saved", "text": "Не хватает 1 см по ширине" } },
+    { "client": "buyer", "expect": { "text": "В упаковке: 92 × 174 × 82 см" } }
+  ]
+}
